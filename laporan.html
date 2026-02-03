@@ -1,0 +1,3410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan - Admin SmsMart</title>
+
+<!-- PAKAI CHART.JS DARI CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f6f9;overflow-x:hidden}
+
+/* ================= HEADER ================= */
+header{
+  position:fixed;
+  top:0;left:0;right:0;
+  height:60px;
+  background:#16a085;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  z-index:1000
+}
+
+.logout-btn {
+  background: #e74c3c;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.logout-btn:hover {
+  background: #c0392b;
+}
+
+/* ================= SIDEBAR (JANGAN DIUBAH) ================= */
+aside{
+  position:fixed;
+  top:60px;
+  left:0;
+  bottom:0;
+  width:240px;
+  background:#f1f5f9;
+  padding:15px 10px
+}
+.brand{text-align:center;font-size:20px;font-weight:bold;color:#6b21a8;margin-bottom:15px}
+.menu-btn{
+  display:block;margin:8px 0;padding:12px;border-radius:8px;
+  color:#fff;text-decoration:none;font-weight:bold;text-align:center
+}
+.dashboard{background:#16a34a}
+.barang{background:#f59e0b}
+.laporan{background:#9333ea}
+.user{background:#92400e}
+.supplier{background:#06b6d4}
+.member{background:#db2777}
+.promo{background:#e74c3c}
+.cetak-label{background:#011fff}
+.menu-btn.active{outline:3px solid rgba(255,255,255,.6)}
+
+/* ================= MAIN ================= */
+main{
+  margin-left:240px;
+  padding:20px;
+  padding-top:80px;
+  min-height:100vh;
+  overflow-y:auto;
+  font-size:12px
+}
+
+/* SUB MENU DENGAN WARNA SIDEBAR */
+.submenu{
+  display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px
+}
+.submenu button{
+  padding:8px 12px;font-size:12px;border:none;
+  border-radius:8px;cursor:pointer;font-weight:bold;
+  color:#fff;
+  transition:all 0.3s;
+}
+
+/* WARNA TOMBOL SAMA DENGAN SIDEBAR */
+.submenu button:nth-child(1){background:#16a34a} /* Transaksi Harian - Hijau Dashboard */
+.submenu button:nth-child(2){background:#f59e0b} /* Pajak Masukan - Kuning Barang */
+.submenu button:nth-child(3){background:#92400e} /* Kasbon - Coklat User */
+.submenu button:nth-child(4){background:#06b6d4} /* Plus/Minus - Biru Supplier */
+.submenu button:nth-child(5){background:#db2777} /* Tempo - Pink Member */
+.submenu button:nth-child(6){background:#64748b} /* Pengeluaran - Abu Password */
+.submenu button:nth-child(7){background:#9333ea} /* Kas - Ungu Laporan */
+/* --- BUTTON BARU --- */
+.submenu button:nth-child(8){background:#0ea5e9} /* Pembelian - Sky Blue */
+.submenu button:nth-child(9){background:#ef4444} /* Returan - Red */
+.submenu button:nth-child(10){background:#10b981} /* Barang Terlaris - Emerald */
+.submenu button:nth-child(11){background:#f97316} /* Barang Jarang Laku - Orange */
+.submenu button:nth-child(12){background:#8b5cf6} /* Shift Kasir - Violet */
+
+.submenu button.active{
+  outline:3px solid rgba(255,255,255,.6);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* SECTION */
+.section{display:none}
+.section.active{display:block}
+
+/* ================= GRAFIK ================= */
+.grid-3{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin-bottom:15px
+}
+.grid-2{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:12px;margin-bottom:15px
+}
+.card{background:#fff;border-radius:10px;padding:10px}
+.card-header{
+  background:#10b981;color:#fff;padding:8px;
+  border-radius:8px;font-size:12px;font-weight:bold
+}
+
+/* ================= FILTER TRANSAKSI HARIAN ================= */
+.filter-harian {
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-harian label {
+  font-weight: bold;
+  color: #333;
+  white-space: nowrap;
+}
+
+.filter-harian select,
+.filter-harian input {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.filter-harian select {
+  min-width: 120px;
+}
+
+.filter-harian input {
+  min-width: 150px;
+}
+
+/* ================= FILTER KAS ================= */
+.filter-kas {
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.filter-kas label {
+  font-weight: bold;
+  color: #333;
+}
+
+.filter-kas select {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  min-width: 200px;
+}
+
+/* ================= FILTER TANGGAL KAS ================= */
+.filter-tanggal-kas {
+  display:flex; 
+  gap:10px; 
+  margin-bottom:15px; 
+  align-items:center;
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.filter-tanggal-kas label {
+  font-weight: bold;
+  color: #333;
+}
+
+.filter-tanggal-kas input {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+/* ================= FORM INPUT MANUAL ================= */
+.form-input-container {
+  background: #fff;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  display: none;
+}
+
+.form-input-container.active {
+  display: block;
+}
+
+.form-input-container h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 14px;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.form-group {
+  flex: 1;
+  min-width: 200px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #555;
+  font-size: 12px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.form-group textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 15px;
+}
+
+.btn-tambah,
+.btn-simpan,
+.btn-batal,
+.btn-filter {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.btn-tambah {
+  background: #10b981;
+  color: white;
+  margin-bottom: 15px;
+}
+
+.btn-filter {
+  background: #3498db;
+  color: white;
+  margin-left: auto;
+}
+
+.btn-simpan {
+  background: #3b82f6;
+  color: white;
+}
+
+.btn-batal {
+  background: #6b7280;
+  color: white;
+}
+
+/* ================= TABEL CONTAINER ================= */
+.laporan-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.tabel-container {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tabel-header {
+  background: #f0f0f0;
+  padding: 12px;
+  border-bottom: 1px solid #ccc;
+  font-weight: bold;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* SCROLL HANYA DI BODY TABEL SAJA */
+.tabel-body-container {
+  overflow-y: auto;
+  overflow-x: auto;
+  max-height: 500px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+th {
+  background: #f0f0f0;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 8px;
+  border: 1px solid #ccc;
+  text-align: center;
+  font-weight: bold;
+}
+
+td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* Lebar kolom untuk masing-masing tabel */
+#kas th:nth-child(1),
+#kas td:nth-child(1) { width: 120px; min-width: 120px; }
+#kas th:nth-child(2),
+#kas td:nth-child(2) { width: 250px; min-width: 250px; }
+#kas th:nth-child(3),
+#kas td:nth-child(3) { width: 180px; min-width: 180px; }
+
+#pajak th:nth-child(1),
+#pajak td:nth-child(1) { width: 100px; min-width: 100px; }
+#pajak th:nth-child(2),
+#pajak td:nth-child(2) { width: 150px; min-width: 150px; }
+#pajak th:nth-child(3),
+#pajak td:nth-child(3) { width: 120px; min-width: 120px; }
+#pajak th:nth-child(4),
+#pajak td:nth-child(4) { width: 150px; min-width: 150px; }
+#pajak th:nth-child(5),
+#pajak td:nth-child(5) { width: 120px; min-width: 120px; }
+#pajak th:nth-child(6),
+#pajak td:nth-child(6) { width: 100px; min-width: 100px; }
+#pajak th:nth-child(7),
+#pajak td:nth-child(7) { width: 120px; min-width: 120px; }
+#pajak th:nth-child(8),
+#pajak td:nth-child(8) { width: 200px; min-width: 200px; }
+
+#kasbon th:nth-child(1),
+#kasbon td:nth-child(1) { width: 100px; min-width: 100px; }
+#kasbon th:nth-child(2),
+#kasbon td:nth-child(2) { width: 150px; min-width: 150px; }
+#kasbon th:nth-child(3),
+#kasbon td:nth-child(3) { width: 150px; min-width: 150px; }
+#kasbon th:nth-child(4),
+#kasbon td:nth-child(4) { width: 250px; min-width: 250px; }
+
+#selisih th:nth-child(1),
+#selisih td:nth-child(1) { width: 100px; min-width: 100px; }
+#selisih th:nth-child(2),
+#selisih td:nth-child(2) { width: 150px; min-width: 150px; }
+#selisih th:nth-child(3),
+#selisih td:nth-child(3) { width: 120px; min-width: 120px; }
+#selisih th:nth-child(4),
+#selisih td:nth-child(4) { width: 120px; min-width: 120px; }
+#selisih th:nth-child(5),
+#selisih td:nth-child(5) { width: 120px; min-width: 120px; }
+#selisih th:nth-child(6),
+#selisih td:nth-child(6) { width: 200px; min-width: 200px; }
+
+#tempo th:nth-child(1),
+#tempo td:nth-child(1) { width: 200px; min-width: 200px; }
+#tempo th:nth-child(2),
+#tempo td:nth-child(2) { width: 150px; min-width: 150px; }
+#tempo th:nth-child(3),
+#tempo td:nth-child(3) { width: 150px; min-width: 150px; }
+#tempo th:nth-child(4),
+#tempo td:nth-child(4) { width: 250px; min-width: 250px; }
+
+#pengeluaran th:nth-child(1),
+#pengeluaran td:nth-child(1) { width: 100px; min-width: 100px; }
+#pengeluaran th:nth-child(2),
+#pengeluaran td:nth-child(2) { width: 150px; min-width: 150px; }
+#pengeluaran th:nth-child(3),
+#pengeluaran td:nth-child(3) { width: 400px; min-width: 400px; }
+
+/* Table styles for new reports */
+#barangTerlaris th:nth-child(1), #barangTerlaris td:nth-child(1) { width: 50px; }
+#barangTerlaris th:nth-child(2), #barangTerlaris td:nth-child(2) { width: 250px; }
+#barangJarangLaku th:nth-child(1), #barangJarangLaku td:nth-child(1) { width: 50px; }
+#barangJarangLaku th:nth-child(2), #barangJarangLaku td:nth-child(2) { width: 250px; }
+#shiftKasir th:nth-child(1), #shiftKasir td:nth-child(1) { width: 200px; }
+#pembelian th:nth-child(1), #pembelian td:nth-child(1) { width: 100px; }
+#pembelian th:nth-child(2), #pembelian td:nth-child(2) { width: 200px; }
+#returan th:nth-child(1), #returan td:nth-child(1) { width: 100px; }
+#returan th:nth-child(2), #returan td:nth-child(2) { width: 200px; }
+
+/* ================= FOOTER TABEL ================= */
+.tabel-footer {
+  background: #e8f4fc;
+  padding: 12px;
+  border-top: 1px solid #ccc;
+  font-weight: bold;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Khusus untuk Transaksi Harian */
+#harian .laporan-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+#harian .tabel-container {
+  display: none;
+}
+
+#harian .grid-3 {
+  margin-bottom: 0;
+}
+
+/* ================= NOTIFICATION ================= */
+.notification {
+  position: fixed;
+  top: 70px;
+  right: 15px;
+  padding: 10px 15px;
+  border-radius: 6px;
+  color: white;
+  font-weight: 500;
+  z-index: 1000;
+  transform: translateX(150%);
+  transition: transform 0.3s;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  font-size: 12px;
+  max-width: 300px;
+}
+
+.notification.show {
+  transform: translateX(0);
+}
+
+.notification.success {
+  background: #2ecc71;
+}
+
+.notification.error {
+  background: #e74c3c;
+}
+
+.notification.info {
+  background: #3498db;
+}
+
+/* ================= LOADING ================= */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  display: none;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ================= AUTO-REFRESH INDICATOR ================= */
+.auto-refresh-indicator {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  background: #10b981;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  z-index: 1000;
+  display: none;
+}
+
+/* ================= DEBUG PANEL ================= */
+.debug-panel {
+  position: fixed;
+  bottom: 50px;
+  right: 10px;
+  background: #2c3e50;
+  color: white;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  z-index: 1000;
+  max-width: 300px;
+  display: none;
+}
+
+.debug-btn {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  background: #7f8c8d;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 10px;
+  z-index: 1000;
+}
+
+/* ================= STATISTIK RINGKASAN ================= */
+.ringkasan-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+.stat-value.positive {
+  color: #059669;
+}
+
+.stat-value.negative {
+  color: #dc2626;
+}
+
+/* Responsive untuk ringkasan stats */
+@media (max-width: 1200px) {
+  .ringkasan-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .ringkasan-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Responsive untuk grafik */
+@media (max-width: 1024px) {
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Responsive untuk sidebar dan main */
+@media (max-width: 768px) {
+  aside {
+    width: 200px;
+  }
+  
+  main {
+    margin-left: 200px;
+  }
+}
+
+@media (max-width: 576px) {
+  aside {
+    width: 60px;
+    padding: 10px 5px;
+  }
+  
+  .brand, .menu-btn span {
+    display: none;
+  }
+  
+  .menu-btn {
+    padding: 10px;
+    font-size: 10px;
+  }
+  
+  main {
+    margin-left: 60px;
+    padding: 10px;
+    padding-top: 70px;
+  }
+  
+  .submenu {
+    flex-direction: column;
+  }
+  
+  .submenu button {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>📊 LAPORAN - SMSMART</div>
+  <div>
+    <span id="usernameDisplay">Loading...</span>
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="brand">SmsMart</div>
+  <a href="dashboard.html" class="menu-btn dashboard">Dashboard</a>
+  <a href="produk.html" class="menu-btn barang">Master Barang</a>
+  <a href="laporan.html" class="menu-btn laporan active">Laporan</a>
+  <a href="user.html" class="menu-btn user">Pengguna</a>
+  <a href="supplier.html" class="menu-btn supplier">Supplier</a>
+  <a href="member.html" class="menu-btn member">Member</a>
+  <a href="promo.html" class="menu-btn promo">Promo</a>
+  <a href="cetak_label.html" class="menu-btn cetak-label">Cetak Label</a>
+
+</aside>
+
+<main>
+
+<!-- TOMBOL TAB DENGAN URUTAN BARU DAN WARNA -->
+<div class="submenu">
+  <button class="active" onclick="openTab('harian',this)">Transaksi Harian</button>
+  <button onclick="openTab('pajak',this)">Pajak Masukan</button>
+  <button onclick="openTab('kasbon',this)">Kasbon</button>
+  <button onclick="openTab('selisih',this)">Plus / Minus</button>
+  <button onclick="openTab('tempo',this)">Tempo</button>
+  <button onclick="openTab('pengeluaran',this)">Pengeluaran</button>
+  <button onclick="openTab('kas',this)">Kas</button>
+  <!-- MENU BARU -->
+  <button onclick="openTab('pembelian',this)">Pembelian</button>
+  <button onclick="openTab('returan',this)">Returan</button>
+  <button onclick="openTab('barangTerlaris',this)">Barang Terlaris</button>
+  <button onclick="openTab('barangJarangLaku',this)">Barang Jarang Laku</button>
+  <button onclick="openTab('shiftKasir',this)">Shift Kasir</button>
+</div>
+
+<!-- ================= TRANSAKSI HARIAN (GRAFIK) ================= -->
+<div id="harian" class="section active">
+  <div class="laporan-container">
+    <!-- Filter Tanggal Transaksi Harian -->
+    <div class="filter-harian">
+      <label>Periode:</label>
+      <select id="periodeHarian" onchange="filterTransaksiHarian()" style="min-width: 150px;">
+        <option value="7">7 Hari Terakhir</option>
+        <option value="30" selected>30 Hari Terakhir</option>
+        <option value="90">3 Bulan Terakhir</option>
+        <option value="180">6 Bulan Terakhir</option>
+        <option value="365">1 Tahun Terakhir</option>
+        <option value="custom">Custom Range</option>
+      </select>
+      
+      <div id="customRangeHarian" style="display: none; gap: 10px; align-items: center;">
+        <label>Dari:</label>
+        <input type="date" id="harianDari" style="font-size:12px;">
+        <label>Sampai:</label>
+        <input type="date" id="harianSampai" style="font-size:12px;">
+      </div>
+      
+      <button class="btn-filter" onclick="filterTransaksiHarian()">🔍 Terapkan Filter</button>
+      <button class="btn-filter" onclick="exportTransaksiHarian()" style="background:#10b981;">📥 Export CSV</button>
+      <button class="btn-filter" onclick="refreshDataHarian()" style="background:#f59e0b;">🔄 Refresh</button>
+    </div>
+
+    <!-- Ringkasan Statistik -->
+    <div class="ringkasan-stats" id="ringkasanStats">
+      <div class="stat-card">
+        <div class="stat-label">Total Transaksi</div>
+        <div class="stat-value" id="statTransaksi">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Pendapatan</div>
+        <div class="stat-value" id="statPendapatan">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Keuntungan</div>
+        <div class="stat-value positive" id="statKeuntungan">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rata-rata per Transaksi</div>
+        <div class="stat-value" id="statRataRata">Rp 0</div>
+      </div>
+    </div>
+
+    <!-- Grafik -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-header">Transaksi per Hari</div>
+        <canvas id="chartTransaksi"></canvas>
+        <div style="padding: 5px; font-size: 10px; color: #666; text-align: center;">
+          Total: <span id="totalTransaksiChart">0</span> transaksi
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Keuntungan per Hari</div>
+        <canvas id="chartKeuntungan"></canvas>
+        <div style="padding: 5px; font-size: 10px; color: #666; text-align: center;">
+          Total: <span id="totalKeuntunganChart">Rp 0</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Pendapatan per Hari</div>
+        <canvas id="chartPendapatan"></canvas>
+        <div style="padding: 5px; font-size: 10px; color: #666; text-align: center;">
+          Total: <span id="totalPendapatanChart">Rp 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grafik Pembayaran (BAR CHART BUKAN PIE CHART) -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">Metode Pembayaran (Total)</div>
+        <canvas id="chartPembayaran"></canvas>
+        <div style="padding: 5px; font-size: 10px; color: #666; text-align: center;">
+          Total: <span id="totalPembayaranChart">Rp 0</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Detail Metode Pembayaran</div>
+        <div id="metodePembayaranList" style="padding: 10px; font-size: 11px; max-height: 300px; overflow-y: auto;">
+          <!-- Data metode pembayaran akan diisi di sini -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= KAS ================= -->
+<div id="kas" class="section">
+  <div class="laporan-container">
+    <!-- Filter Tanggal Kas -->
+    <div class="filter-tanggal-kas">
+      <label>Dari Tanggal</label>
+      <input type="date" id="kasDari" style="font-size:12px;">
+      <label>Sampai Tanggal</label>
+      <input type="date" id="kasSampai" style="font-size:12px;">
+      <button onclick="filterKas()" style="background:#3498db;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">🔍 Filter</button>
+      <button onclick="resetFilterKas()" style="background:#95a5a6;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">🔄 Reset</button>
+    </div>
+
+    <!-- Filter Jenis Kas -->
+    <div class="filter-kas">
+      <label for="jenisKas">Pilih Jenis Kas:</label>
+      <select id="jenisKas" onchange="filterKas()">
+        <option value="all">Semua Jenis Kas</option>
+        <option value="toko">Kas Toko (Tunai)</option>
+        <option value="mandiri">Kas Bank MANDIRI (Non Tunai)</option>
+        <option value="bri">Kas Bank BRI (Non Tunai)</option>
+        <option value="bni">Kas Bank BNI (Non Tunai)</option>
+        <option value="bca">Kas Bank BCA (Non Tunai)</option>
+        <option value="qris">Kas QRIS (Non Tunai)</option>
+        <option value="edc">Kas EDC (Non Tunai)</option>
+        <option value="transfer">Kas Transfer (Non Tunai)</option>
+        <option value="cimb">Kas Bank CIMB (Non Tunai)</option>
+        <option value="danamon">Kas Bank DANAMON (Non Tunai)</option>
+        <option value="ovo">Kas OVO (Non Tunai)</option>
+        <option value="gopay">Kas GOPAY (Non Tunai)</option>
+        <option value="dana">Kas DANA (Non Tunai)</option>
+        <option value="shopeepay">Kas SHOPEEPAY (Non Tunai)</option>
+        <option value="non_tunai_lain">Kas Non Tunai (Lainnya)</option>
+      </select>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Laporan Kas</div>
+        <div>
+          <button onclick="exportKas()" style="background:#10b981;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">📥 Export CSV</button>
+          <button onclick="refreshDataKas()" style="background:#3498db;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">🔄 Refresh</button>
+        </div>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelKas">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jam</th>
+              <th>Jenis Kas</th>
+              <th>Jumlah (Rp)</th>
+              <th>Kasir</th>
+              <th>ID Transaksi</th>
+              <th>Metode</th>
+              <th>Bank</th>
+              <th>Referensi</th>
+            </tr>
+          </thead>
+          <tbody id="bodyKas">
+            <tr>
+              <td colspan="9" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="tabel-footer" id="totalKas">
+        Total: Rp 0 | Jumlah Data: 0
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PAJAK ================= -->
+<div id="pajak" class="section">
+  <div class="laporan-container">
+    <!-- Tombol Tambah Data -->
+    <button class="btn-tambah" onclick="toggleForm('pajak')">+ Tambah Data Pajak</button>
+    
+    <!-- Form Input Manual -->
+    <div id="formPajak" class="form-input-container">
+      <h3>Tambah Data Pajak Masukan</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pajakTanggal">Tanggal</label>
+          <input type="date" id="pajakTanggal" required>
+        </div>
+        <div class="form-group">
+          <label for="pajakSupplier">Nama Supplier</label>
+          <input type="text" id="pajakSupplier" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pajakFaktur">No Faktur</label>
+          <input type="text" id="pajakFaktur" required>
+        </div>
+        <div class="form-group">
+          <label for="pajakNPWP">No NPWP</label>
+          <input type="text" id="pajakNPWP" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pajakDPP">DPP (Rp)</label>
+          <input type="number" id="pajakDPP" required>
+        </div>
+        <div class="form-group">
+          <label for="pajakPPN">PPN (Rp)</label>
+          <input type="number" id="pajakPPN" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pajakJumlah">Jumlah Total (Rp)</label>
+          <input type="number" id="pajakJumlah" required>
+        </div>
+        <div class="form-group">
+          <label for="pajakKeterangan">Keterangan</label>
+          <textarea id="pajakKeterangan"></textarea>
+        </div>
+      </div>
+      <div class="form-buttons">
+        <button class="btn-simpan" onclick="simpanPajak()">Simpan</button>
+        <button class="btn-batal" onclick="toggleForm('pajak')">Batal</button>
+      </div>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Pajak Masukan</div>
+        <button onclick="refreshDataPajak()" style="background:#3498db;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">🔄 Refresh</button>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelPajak">
+          <thead>
+            <tr>
+              <th>Tanggal</th><th>Nama Supplier</th><th>No Faktur</th>
+              <th>No NPWP</th><th>DPP</th><th>PPN</th>
+              <th>Jumlah</th><th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="bodyPajak">
+            <tr>
+              <td colspan="8" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= KASBON ================= -->
+<div id="kasbon" class="section">
+  <div class="laporan-container">
+    <!-- Tombol Tambah Data -->
+    <button class="btn-tambah" onclick="toggleForm('kasbon')">+ Tambah Data Kasbon</button>
+    
+    <!-- Form Input Manual -->
+    <div id="formKasbon" class="form-input-container">
+      <h3>Tambah Data Kasbon Karyawan</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="kasbonTanggal">Tanggal</label>
+          <input type="date" id="kasbonTanggal" required>
+        </div>
+        <div class="form-group">
+          <label for="kasbonKaryawan">Nama Karyawan</label>
+          <input type="text" id="kasbonKaryawan" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="kasbonJumlah">Jumlah Pinjaman (Rp)</label>
+          <input type="number" id="kasbonJumlah" required>
+        </div>
+        <div class="form-group">
+          <label for="kasbonKeterangan">Keterangan</label>
+          <textarea id="kasbonKeterangan"></textarea>
+        </div>
+      </div>
+      <div class="form-buttons">
+        <button class="btn-simpan" onclick="simpanKasbon()">Simpan</button>
+        <button class="btn-batal" onclick="toggleForm('kasbon')">Batal</button>
+      </div>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Kasbon Karyawan</div>
+        <button onclick="refreshDataKasbon()" style="background:#3498db;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">🔄 Refresh</button>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelKasbon">
+          <thead>
+            <tr>
+              <th>Tanggal</th><th>Nama Karyawan</th>
+              <th>Jumlah Pinjaman (Rp)</th><th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="bodyKasbon">
+            <tr>
+              <td colspan="4" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SELISIH ================= -->
+<div id="selisih" class="section">
+  <div class="laporan-container">
+    <!-- Tombol Tambah Data -->
+    <button class="btn-tambah" onclick="toggleForm('selisih')">+ Tambah Data Plus/Minus</button>
+    
+    <!-- Form Input Manual -->
+    <div id="formSelisih" class="form-input-container">
+      <h3>Tambah Data Plus/Minus Kasir</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="selisihTanggal">Tanggal</label>
+          <input type="date" id="selisihTanggal" required>
+        </div>
+        <div class="form-group">
+          <label for="selisihKasir">Nama Kasir</label>
+          <input type="text" id="selisihKasir" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="selisihSistem">Total Sistem (Rp)</label>
+          <input type="number" id="selisihSistem" required>
+        </div>
+        <div class="form-group">
+          <label for="selisihFisik">Total Fisik (Rp)</label>
+          <input type="number" id="selisihFisik" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="selisihSelisih">Selisih (Rp)</label>
+          <input type="number" id="selisihSelisih" readonly>
+        </div>
+        <div class="form-group">
+          <label for="selisihKeterangan">Keterangan</label>
+          <textarea id="selisihKeterangan"></textarea>
+        </div>
+      </div>
+      <div class="form-buttons">
+        <button class="btn-simpan" onclick="simpanSelisih()">Simpan</button>
+        <button class="btn-batal" onclick="toggleForm('selisih')">Batal</button>
+      </div>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Plus / Minus Kasir</div>
+        <button onclick="refreshDataSelisih()" style="background:#3498db;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">🔄 Refresh</button>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelSelisih">
+          <thead>
+            <tr>
+              <th>Tanggal</th><th>Nama Kasir</th>
+              <th>Total Sistem</th><th>Total Fisik</th>
+              <th>Selisih</th><th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="bodySelisih">
+            <tr>
+              <td colspan="6" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TEMPO ================= -->
+<div id="tempo" class="section">
+  <div class="laporan-container">
+    <!-- Tombol Tambah Data -->
+    <button class="btn-tambah" onclick="toggleForm('tempo')">+ Tambah Data Tempo</button>
+    
+    <!-- Form Input Manual -->
+    <div id="formTempo" class="form-input-container">
+      <h3>Tambah Data Piutang Supplier</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tempoSupplier">Nama Supplier</label>
+          <input type="text" id="tempoSupplier" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tempoTotal">Total Piutang (Rp)</label>
+          <input type="number" id="tempoTotal" required>
+        </div>
+        <div class="form-group">
+          <label for="tempoSisa">Sisa Piutang (Rp)</label>
+          <input type="number" id="tempoSisa" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tempoKeterangan">Keterangan</label>
+          <textarea id="tempoKeterangan"></textarea>
+        </div>
+      </div>
+      <div class="form-buttons">
+        <button class="btn-simpan" onclick="simpanTempo()">Simpan</button>
+        <button class="btn-batal" onclick="toggleForm('tempo')">Batal</button>
+      </div>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Piutang Supplier</div>
+        <button onclick="refreshDataTempo()" style="background:#3498db;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">🔄 Refresh</button>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelTempo">
+          <thead>
+            <tr>
+              <th>Nama Supplier</th><th>Total Piutang</th>
+              <th>Sisa Piutang</th><th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="bodyTempo">
+            <tr>
+              <td colspan="4" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PENGELUARAN ================= -->
+<div id="pengeluaran" class="section">
+  <div class="laporan-container">
+    <!-- Tombol Tambah Data -->
+    <button class="btn-tambah" onclick="toggleForm('pengeluaran')">+ Tambah Data Pengeluaran</button>
+    
+    <!-- Form Input Manual -->
+    <div id="formPengeluaran" class="form-input-container">
+      <h3>Tambah Data Pengeluaran Toko</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pengeluaranTanggal">Tanggal</label>
+          <input type="date" id="pengeluaranTanggal" required>
+        </div>
+        <div class="form-group">
+          <label for="pengeluaranNilai">Nilai Pengeluaran (Rp)</label>
+          <input type="number" id="pengeluaranNilai" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pengeluaranKeterangan">Keterangan</label>
+          <textarea id="pengeluaranKeterangan"></textarea>
+        </div>
+      </div>
+      <div class="form-buttons">
+        <button class="btn-simpan" onclick="simpanPengeluaran()">Simpan</button>
+        <button class="btn-batal" onclick="toggleForm('pengeluaran')">Batal</button>
+      </div>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Pengeluaran Toko</div>
+        <button onclick="refreshDataPengeluaran()" style="background:#3498db;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">🔄 Refresh</button>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelPengeluaran">
+          <thead>
+            <tr>
+              <th>Tanggal</th><th>Nilai Pengeluaran</th><th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="bodyPengeluaran">
+            <tr>
+              <td colspan="3" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LAPORAN PEMBELIAN (MANUAL) ================= -->
+<div id="pembelian" class="section">
+  <div class="laporan-container">
+    <button class="btn-tambah" onclick="toggleForm('pembelian')">+ Tambah Data Pembelian</button>
+    
+    <!-- Form Input Manual -->
+    <div id="formPembelian" class="form-input-container">
+      <h3>Tambah Data Pembelian Barang</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pembelianTanggal">Tanggal</label>
+          <input type="date" id="pembelianTanggal" required>
+        </div>
+        <div class="form-group">
+          <label for="pembelianSupplier">Supplier</label>
+          <input type="text" id="pembelianSupplier" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pembelianNoFaktur">No Faktur</label>
+          <input type="text" id="pembelianNoFaktur" required>
+        </div>
+        <div class="form-group">
+          <label for="pembelianTotal">Total Beli (Rp)</label>
+          <input type="number" id="pembelianTotal" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pembelianKeterangan">Keterangan</label>
+          <textarea id="pembelianKeterangan"></textarea>
+        </div>
+      </div>
+      <div class="form-buttons">
+        <button class="btn-simpan" onclick="simpanPembelian()">Simpan</button>
+        <button class="btn-batal" onclick="toggleForm('pembelian')">Batal</button>
+      </div>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Laporan Pembelian Barang</div>
+        <button onclick="refreshDataPembelian()" style="background:#3498db;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">🔄 Refresh</button>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelPembelian">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Supplier</th>
+              <th>No Faktur</th>
+              <th>Total (Rp)</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="bodyPembelian">
+            <tr>
+              <td colspan="5" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="tabel-footer" id="totalPembelian">
+        Total: Rp 0 | Jumlah Data: 0
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LAPORAN RETURAN (MANUAL) ================= -->
+<div id="returan" class="section">
+  <div class="laporan-container">
+    <button class="btn-tambah" onclick="toggleForm('returan')">+ Tambah Data Returan</button>
+    
+    <!-- Form Input Manual -->
+    <div id="formReturan" class="form-input-container">
+      <h3>Tambah Data Returan Barang</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="returanTanggal">Tanggal</label>
+          <input type="date" id="returanTanggal" required>
+        </div>
+        <div class="form-group">
+          <label for="returanJenis">Jenis Retur</label>
+          <select id="returanJenis" required>
+            <option value="customer">Retur dari Customer</option>
+            <option value="supplier">Retur ke Supplier</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="returanAlasan">Alasan</label>
+          <input type="text" id="returanAlasan" required>
+        </div>
+        <div class="form-group">
+          <label for="returanNilai">Nilai Retur (Rp)</label>
+          <input type="number" id="returanNilai" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="returanKeterangan">Keterangan</label>
+          <textarea id="returanKeterangan"></textarea>
+        </div>
+      </div>
+      <div class="form-buttons">
+        <button class="btn-simpan" onclick="simpanReturan()">Simpan</button>
+        <button class="btn-batal" onclick="toggleForm('returan')">Batal</button>
+      </div>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Laporan Returan Barang</div>
+        <button onclick="refreshDataReturan()" style="background:#3498db;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">🔄 Refresh</button>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelReturan">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jenis Retur</th>
+              <th>Alasan</th>
+              <th>Nilai (Rp)</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="bodyReturan">
+            <tr>
+              <td colspan="5" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="tabel-footer" id="totalReturan">
+        Total: Rp 0 | Jumlah Data: 0
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= BARANG TERLARIS (OTOMATIS) ================= -->
+<div id="barangTerlaris" class="section">
+  <div class="laporan-container">
+    <div class="filter-harian">
+      <label>Periode:</label>
+      <select id="periodeTerlaris" onchange="loadBarangTerlaris()" style="min-width: 150px;">
+        <option value="7">7 Hari Terakhir</option>
+        <option value="30" selected>30 Hari Terakhir</option>
+        <option value="90">3 Bulan Terakhir</option>
+        <option value="365">1 Tahun Terakhir</option>
+      </select>
+      <button class="btn-filter" onclick="loadBarangTerlaris()">🔄 Refresh</button>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Laporan Barang Terlaris</div>
+        <button onclick="exportBarangTerlaris()" style="background:#10b981;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">📥 Export CSV</button>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelBarangTerlaris">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Nama Barang</th>
+              <th>Barcode</th>
+              <th>Kategori</th>
+              <th>Total Terjual (Qty)</th>
+              <th>Total Omset (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="bodyBarangTerlaris">
+            <tr>
+              <td colspan="6" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="tabel-footer" id="totalTerlaris">
+        Total Barang: 0
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= BARANG JARANG LAKU (OTOMATIS) ================= -->
+<div id="barangJarangLaku" class="section">
+  <div class="laporan-container">
+    <div class="filter-harian">
+      <label>Periode:</label>
+      <select id="periodeJarangLaku" onchange="loadBarangJarangLaku()" style="min-width: 150px;">
+        <option value="30">30 Hari Terakhir</option>
+        <option value="90" selected>3 Bulan Terakhir</option>
+        <option value="180">6 Bulan Terakhir</option>
+      </select>
+      <label>Filter:</label>
+      <select id="filterJarangLaku" onchange="loadBarangJarangLaku()">
+        <option value="all">Semua (Termasuk Pernah Laku)</option>
+        <option value="never">Belum Pernah Terjual Sama Sekali</option>
+        <option value="slow">Sangat Jarang Laku (< 5 Pcs)</option>
+      </select>
+      <button class="btn-filter" onclick="loadBarangJarangLaku()">🔄 Refresh</button>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Laporan Barang Jarang Laku / Dead Stock</div>
+        <button onclick="exportBarangJarangLaku()" style="background:#10b981;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;">📥 Export CSV</button>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelBarangJarangLaku">
+          <thead>
+            <tr>
+              <th>Nama Barang</th>
+              <th>Barcode</th>
+              <th>Kategori</th>
+              <th>Stok Saat Ini</th>
+              <th>Terjual (Periode)</th>
+              <th>Terakhir Terjual</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="bodyBarangJarangLaku">
+            <tr>
+              <td colspan="7" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="tabel-footer" id="totalJarangLaku">
+        Total Barang: 0
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SHIFT KASIR (OTOMATIS) ================= -->
+<div id="shiftKasir" class="section">
+  <div class="laporan-container">
+    <div class="filter-harian">
+      <label>Tanggal:</label>
+      <input type="date" id="shiftTanggal" onchange="loadShiftKasir()" style="font-size:12px;">
+      <button class="btn-filter" onclick="resetShiftFilter()">Reset Hari Ini</button>
+      <button class="btn-filter" onclick="exportShiftKasir()" style="background:#10b981;">📥 Export CSV</button>
+    </div>
+
+    <div class="tabel-container">
+      <div class="tabel-header">
+        <div>Laporan Pemasukan Per Shift Kasir</div>
+      </div>
+      
+      <div class="tabel-body-container">
+        <table id="tabelShiftKasir">
+          <thead>
+            <tr>
+              <th>Nama Kasir</th>
+              <th>Jumlah Transaksi</th>
+              <th>Total Penjualan (Rp)</th>
+              <th>Rata-rata (Rp)</th>
+              <th>Produk Terjual (Qty)</th>
+            </tr>
+          </thead>
+          <tbody id="bodyShiftKasir">
+            <tr>
+              <td colspan="5" style="padding: 50px; color: #666; text-align: center;">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="tabel-footer" id="totalShiftKasir">
+        Total Omset: Rp 0
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ================= LOADING OVERLAY ================= -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+</div>
+
+<!-- ================= NOTIFICATION ================= -->
+<div id="notification" class="notification"></div>
+
+<!-- ================= AUTO-REFRESH INDICATOR ================= -->
+<div class="auto-refresh-indicator" id="autoRefreshIndicator">🔄 Auto-refresh aktif (30 detik)</div>
+
+<!-- ================= DEBUG BUTTON (Development only) ================= -->
+<button class="debug-btn" onclick="toggleDebugPanel()">🐛 Debug</button>
+<div class="debug-panel" id="debugPanel">
+  <h4 style="margin:0 0 10px 0;">Debug Info</h4>
+  <div>Last Refresh: <span id="debugLastRefresh">-</span></div>
+  <div>Total Transaksi: <span id="debugTotalTransaksi">0</span></div>
+  <div>Session: <span id="debugSession">Checking...</span></div>
+  <button onclick="forceRefreshAll()" style="background:#f59e0b;color:white;border:none;padding:5px;border-radius:3px;cursor:pointer;width:100%;margin-top:5px;">Force Refresh All</button>
+</div>
+
+<script>
+// ===== GLOBAL VARIABLES =====
+let dataHarian = [];
+let dataKas = [];
+let dataPajak = [];
+let dataKasbon = [];
+let dataSelisih = [];
+let dataTempo = [];
+let dataPengeluaran = [];
+let dataPembelian = [];
+let dataReturan = [];
+let dataBarangTerlaris = [];
+let dataBarangJarangLaku = [];
+let dataShiftKasir = [];
+
+let chartTransaksi, chartKeuntungan, chartPendapatan, chartPembayaran;
+let autoRefreshInterval;
+let currentUser = null;
+
+// ===== VALIDASI CHART.JS =====
+function checkChartJS() {
+    if (typeof Chart === 'undefined') {
+        console.error('❌ Chart.js tidak terload!');
+        showNotification('Error: Chart.js gagal dimuat. Grafik tidak dapat ditampilkan.', 'error', 5000);
+        
+        document.querySelectorAll('.card canvas').forEach(canvas => {
+            canvas.parentElement.innerHTML = `
+                <div style="padding: 30px; text-align: center; color: #666;">
+                    <div style="font-size: 40px; margin-bottom: 10px;">📊</div>
+                    <div style="font-weight: bold; margin-bottom: 10px;">Grafik Tidak Tersedia</div>
+                    <div style="font-size: 12px; color: #999;">
+                        Library grafik tidak dapat dimuat.
+                    </div>
+                </div>
+            `;
+        });
+        return false;
+    }
+    return true;
+}
+
+// ===== UTILITY FUNCTIONS =====
+function formatRupiah(angka) {
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0
+    }).format(angka);
+}
+
+function showNotification(message, type = 'info', duration = 2000) {
+    const notification = document.getElementById('notification');
+    notification.textContent = message;
+    notification.className = `notification ${type}`;
+    notification.classList.add('show');
+    
+    setTimeout(() => {
+        notification.classList.remove('show');
+    }, duration);
+}
+
+function showLoading(show = true) {
+    const loading = document.getElementById('loadingOverlay');
+    if (loading) {
+        loading.style.display = show ? 'flex' : 'none';
+    }
+}
+
+function updateDebugInfo() {
+    document.getElementById('debugLastRefresh').textContent = new Date().toLocaleTimeString();
+    document.getElementById('debugTotalTransaksi').textContent = dataKas.length;
+    document.getElementById('debugSession').textContent = currentUser ? `${currentUser.username} (${currentUser.role})` : 'Not logged in';
+}
+
+// ===== SESSION MANAGEMENT =====
+async function checkSession() {
+    try {
+        const response = await fetch('/api/me');
+        if (!response.ok) {
+            window.location.href = 'login.html';
+            return null;
+        }
+        
+        const user = await response.json();
+        
+        if (user.role !== 'admin') {
+            showNotification('Hanya administrator yang bisa mengakses laporan!', 'error', 3000);
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1500);
+            return null;
+        }
+        
+        document.getElementById('usernameDisplay').textContent = user.username;
+        currentUser = user;
+        updateDebugInfo();
+        
+        return user;
+    } catch (error) {
+        console.error('Session error:', error);
+        showNotification('Gagal memeriksa session', 'error');
+        window.location.href = 'login.html';
+        return null;
+    }
+}
+
+async function logout() {
+    try {
+        await fetch('/api/logout', { method: 'POST' });
+        showNotification('Logout berhasil', 'success', 1000);
+        setTimeout(() => {
+            window.location.href = 'login.html';
+        }, 1500);
+    } catch (error) {
+        console.error('Logout error:', error);
+        showNotification('Gagal logout', 'error');
+    }
+}
+
+// ===== AUTO REFRESH SYSTEM =====
+function startAutoRefresh(interval = 30000) {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+    }
+    
+    const indicator = document.getElementById('autoRefreshIndicator');
+    indicator.style.display = 'block';
+    
+    autoRefreshInterval = setInterval(() => {
+        const activeTab = document.querySelector('.section.active').id;
+        console.log(`🔄 Auto-refreshing tab: ${activeTab} - ${new Date().toLocaleTimeString()}`);
+        
+        indicator.style.background = '#f59e0b';
+        setTimeout(() => {
+            indicator.style.background = '#10b981';
+        }, 500);
+        
+        switch(activeTab) {
+            case 'harian': loadDataHarian(); break;
+            case 'kas': loadDataKas(); break;
+            case 'pajak': loadDataPajak(); break;
+            case 'kasbon': loadDataKasbon(); break;
+            case 'selisih': loadDataSelisih(); break;
+            case 'tempo': loadDataTempo(); break;
+            case 'pengeluaran': loadDataPengeluaran(); break;
+            case 'pembelian': loadDataPembelian(); break;
+            case 'returan': loadDataReturan(); break;
+            case 'barangTerlaris': loadBarangTerlaris(); break;
+            case 'barangJarangLaku': loadBarangJarangLaku(); break;
+            case 'shiftKasir': loadShiftKasir(); break;
+        }
+        
+        updateDebugInfo();
+        
+    }, interval);
+}
+
+function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+    }
+    document.getElementById('autoRefreshIndicator').style.display = 'none';
+}
+
+function forceRefreshAll() {
+    showNotification('Memuat ulang semua data...', 'info');
+    
+    const activeTab = document.querySelector('.section.active').id;
+    const promises = [];
+    
+    // Reload all
+    promises.push(loadDataHarian());
+    promises.push(loadDataKas());
+    promises.push(loadDataPajak());
+    promises.push(loadDataKasbon());
+    promises.push(loadDataSelisih());
+    promises.push(loadDataTempo());
+    promises.push(loadDataPengeluaran());
+    promises.push(loadDataPembelian());
+    promises.push(loadDataReturan());
+    
+    Promise.all(promises).then(() => {
+        showNotification('Semua data berhasil dimuat ulang!', 'success');
+        updateDebugInfo();
+    });
+}
+
+// ===== TAB FUNCTIONS =====
+function openTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.submenu button').forEach(b => b.classList.remove('active'));
+    
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    
+    document.querySelectorAll('.form-input-container').forEach(form => {
+        form.classList.remove('active');
+    });
+    
+    loadTabData(id);
+    updateDebugInfo();
+}
+
+function loadTabData(tabId) {
+    switch(tabId) {
+        case 'harian': loadDataHarian(); break;
+        case 'kas': loadDataKas(); break;
+        case 'pajak': loadDataPajak(); break;
+        case 'kasbon': loadDataKasbon(); break;
+        case 'selisih': loadDataSelisih(); break;
+        case 'tempo': loadDataTempo(); break;
+        case 'pengeluaran': loadDataPengeluaran(); break;
+        case 'pembelian': loadDataPembelian(); break;
+        case 'returan': loadDataReturan(); break;
+        case 'barangTerlaris': loadBarangTerlaris(); break;
+        case 'barangJarangLaku': loadBarangJarangLaku(); break;
+        case 'shiftKasir': loadShiftKasir(); break;
+    }
+}
+
+// ===== LOAD DATA TRANSAKSI HARIAN DARI SERVER =====
+async function loadDataHarian() {
+    console.log("📊 Memuat data transaksi harian dari server...");
+    showLoading(true);
+    
+    try {
+        const periodeSelect = document.getElementById('periodeHarian');
+        const periodeValue = periodeSelect.value;
+        
+        let endpoint;
+        
+        if (periodeValue === 'custom') {
+            const dariTanggal = document.getElementById('harianDari').value;
+            const sampaiTanggal = document.getElementById('harianSampai').value;
+            
+            if (dariTanggal && sampaiTanggal) {
+                endpoint = `/api/laporan/harian/custom?dari=${dariTanggal}&sampai=${sampaiTanggal}`;
+            } else {
+                endpoint = '/api/laporan/harian?periode=30';
+            }
+        } else {
+            endpoint = `/api/laporan/harian/${periodeValue}`;
+        }
+        
+        console.log(`📊 Mengakses endpoint: ${endpoint}`);
+        
+        const response = await fetch(endpoint);
+        
+        if (!response.ok) {
+            throw new Error(`Gagal mengambil data harian: ${response.status}`);
+        }
+        
+        dataHarian = await response.json();
+        console.log(`✅ Data transaksi harian diterima: ${dataHarian.length} hari`);
+        
+        renderGrafikHarian();
+        updateRingkasanStats();
+        
+    } catch (error) {
+        console.error('❌ Error loading transaksi harian:', error);
+        showNotification('Gagal memuat data transaksi harian dari server', 'error');
+        
+        dataHarian = generateDummyData();
+        renderGrafikHarian();
+        updateRingkasanStats();
+        showNotification('Menggunakan data dummy untuk grafik', 'info');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Fungsi untuk generate data dummy
+function generateDummyData() {
+    const dummyData = [];
+    const today = new Date();
+    
+    for (let i = 29; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(today.getDate() - i);
+        const tanggal = date.toLocaleDateString("id-ID");
+        
+        const transaksi = 3 + Math.floor(Math.random() * 8);
+        const pendapatan = transaksi * (Math.floor(Math.random() * 40000) + 15000);
+        const keuntungan = pendapatan * 0.3;
+        
+        dummyData.push({
+            tanggal: tanggal,
+            transaksi: transaksi,
+            pendapatan: pendapatan,
+            keuntungan: keuntungan,
+            tunai: pendapatan * 0.7,
+            non_tunai: pendapatan * 0.3,
+            metode_pembayaran: {
+                "TUNAI": pendapatan * 0.4,
+                "BCA": pendapatan * 0.2,
+                "MANDIRI": pendapatan * 0.15,
+                "BRI": pendapatan * 0.1,
+                "BNI": pendapatan * 0.05,
+                "QRIS": pendapatan * 0.05,
+                "LAINNYA": pendapatan * 0.05
+            }
+        });
+    }
+    
+    return dummyData;
+}
+
+// ===== FILTER TRANSAKSI HARIAN =====
+function filterTransaksiHarian() {
+    const periodeSelect = document.getElementById('periodeHarian');
+    const customRangeDiv = document.getElementById('customRangeHarian');
+    
+    if (periodeSelect.value === 'custom') {
+        customRangeDiv.style.display = 'flex';
+        
+        const today = new Date();
+        const lastWeek = new Date();
+        lastWeek.setDate(today.getDate() - 7);
+        
+        const formatDate = (date) => {
+            const d = String(date.getDate()).padStart(2, '0');
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const y = date.getFullYear();
+            return `${y}-${m}-${d}`;
+        };
+        
+        if (!document.getElementById('harianDari').value) {
+            document.getElementById('harianDari').value = formatDate(lastWeek);
+        }
+        if (!document.getElementById('harianSampai').value) {
+            document.getElementById('harianSampai').value = formatDate(today);
+        }
+    } else {
+        customRangeDiv.style.display = 'none';
+    }
+    
+    loadDataHarian();
+}
+
+// ===== UPDATE RINGKASAN STATISTIK =====
+function updateRingkasanStats() {
+    if (!dataHarian || dataHarian.length === 0) {
+        document.getElementById('statTransaksi').textContent = '0';
+        document.getElementById('statPendapatan').textContent = 'Rp 0';
+        document.getElementById('statKeuntungan').textContent = 'Rp 0';
+        document.getElementById('statRataRata').textContent = 'Rp 0';
+        return;
+    }
+    
+    let totalTransaksi = 0;
+    let totalPendapatan = 0;
+    let totalKeuntungan = 0;
+    
+    dataHarian.forEach(day => {
+        totalTransaksi += day.transaksi || 0;
+        totalPendapatan += day.pendapatan || 0;
+        totalKeuntungan += day.keuntungan || 0;
+    });
+    
+    const rataRata = totalTransaksi > 0 ? totalPendapatan / totalTransaksi : 0;
+    
+    document.getElementById('statTransaksi').textContent = totalTransaksi.toLocaleString('id-ID');
+    document.getElementById('statPendapatan').textContent = formatRupiah(totalPendapatan);
+    document.getElementById('statKeuntungan').textContent = formatRupiah(totalKeuntungan);
+    document.getElementById('statRataRata').textContent = formatRupiah(rataRata);
+}
+
+// ===== LOAD DATA KAS DARI SERVER =====
+async function loadDataKas() {
+    console.log("💰 Memuat data kas dari server...");
+    showLoading(true);
+    
+    try {
+        const response = await fetch('/api/laporan/kas');
+        if (!response.ok) {
+            throw new Error(`Gagal mengambil data kas: ${response.status}`);
+        }
+        
+        dataKas = await response.json();
+        console.log(`✅ Data kas diterima: ${dataKas.length} transaksi`);
+        
+        renderKas();
+        
+    } catch (error) {
+        console.error('❌ Error loading kas:', error);
+        showNotification('Gagal memuat data kas dari server', 'error');
+        dataKas = [];
+        renderKas();
+    } finally {
+        showLoading(false);
+    }
+}
+
+// ===== RENDER KAS =====
+function renderKas() {
+    const tbody = document.getElementById('bodyKas');
+    const totalElement = document.getElementById('totalKas');
+    
+    if (!tbody || !totalElement) return;
+    
+    tbody.innerHTML = '';
+    
+    if (dataKas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="padding: 50px; color: #666; text-align: center;">Tidak ada data transaksi kas</td></tr>`;
+        totalElement.textContent = `Total: Rp 0 | Jumlah Data: 0`;
+        return;
+    }
+    
+    let total = 0;
+    
+    dataKas.sort((a, b) => {
+        try {
+            const [d1, m1, y1] = a.tanggal.split('/');
+            const [d2, m2, y2] = b.tanggal.split('/');
+            
+            const date1 = new Date(y1, m1-1, d1);
+            const date2 = new Date(y2, m2-1, d2);
+            
+            if (date1.getTime() === date2.getTime()) {
+                return (b.jam || '').localeCompare(a.jam || '');
+            }
+            return date2 - date1;
+        } catch (e) {
+            return 0;
+        }
+    });
+    
+    dataKas.forEach(item => {
+        const row = document.createElement('tr');
+        
+        row.innerHTML = `
+            <td>${item.tanggal || '-'}</td>
+            <td>${item.jam || ''}</td>
+            <td>${item.jenisText || item.jenis || '-'}</td>
+            <td>${formatRupiah(item.jumlah || 0)}</td>
+            <td>${item.kasir || '-'}</td>
+            <td>${item.transaksiId || '-'}</td>
+            <td>${item.metode || '-'}</td>
+            <td>${item.bank || '-'}</td>
+            <td>${item.ref || '-'}</td>
+        `;
+        
+        tbody.appendChild(row);
+        total += (item.jumlah || 0);
+    });
+    
+    totalElement.textContent = `Total: ${formatRupiah(total)} | Jumlah Data: ${dataKas.length}`;
+    
+    filterKas();
+}
+
+// ===== RENDER GRAFIK HARIAN =====
+function renderGrafikHarian() {
+    if (!checkChartJS()) {
+        return;
+    }
+    
+    const ctxTransaksi = document.getElementById('chartTransaksi');
+    const ctxKeuntungan = document.getElementById('chartKeuntungan');
+    const ctxPendapatan = document.getElementById('chartPendapatan');
+    const ctxPembayaran = document.getElementById('chartPembayaran');
+    
+    if (!dataHarian || dataHarian.length === 0) {
+        if (ctxTransaksi) {
+            ctxTransaksi.parentElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">Tidak ada data transaksi</div>';
+        }
+        if (ctxKeuntungan) {
+            ctxKeuntungan.parentElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">Tidak ada data keuntungan</div>';
+        }
+        if (ctxPendapatan) {
+            ctxPendapatan.parentElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">Tidak ada data pendapatan</div>';
+        }
+        if (ctxPembayaran) {
+            ctxPembayaran.parentElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">Tidak ada data pembayaran</div>';
+        }
+        
+        document.getElementById('totalTransaksiChart').textContent = '0';
+        document.getElementById('totalKeuntunganChart').textContent = 'Rp 0';
+        document.getElementById('totalPendapatanChart').textContent = 'Rp 0';
+        
+        return;
+    }
+    
+    dataHarian.sort((a, b) => {
+        try {
+            const [d1, m1, y1] = a.tanggal.split('/');
+            const [d2, m2, y2] = b.tanggal.split('/');
+            return new Date(y1, m1-1, d1) - new Date(y2, m2-1, d2);
+        } catch (e) {
+            return 0;
+        }
+    });
+    
+    const labels = dataHarian.map(item => item.tanggal);
+    const transaksiData = dataHarian.map(item => item.transaksi || 0);
+    const keuntunganData = dataHarian.map(item => item.keuntungan || 0);
+    const pendapatanData = dataHarian.map(item => item.pendapatan || 0);
+    
+    const totalTransaksi = transaksiData.reduce((a, b) => a + b, 0);
+    const totalKeuntungan = keuntunganData.reduce((a, b) => a + b, 0);
+    const totalPendapatan = pendapatanData.reduce((a, b) => a + b, 0);
+    
+    document.getElementById('totalTransaksiChart').textContent = totalTransaksi.toLocaleString('id-ID');
+    document.getElementById('totalKeuntunganChart').textContent = formatRupiah(totalKeuntungan);
+    document.getElementById('totalPendapatanChart').textContent = formatRupiah(totalPendapatan);
+    
+    if (chartTransaksi) chartTransaksi.destroy();
+    if (chartKeuntungan) chartKeuntungan.destroy();
+    if (chartPendapatan) chartPendapatan.destroy();
+    if (chartPembayaran) chartPembayaran.destroy();
+    
+    // Chart Transaksi per Hari
+    chartTransaksi = new Chart(ctxTransaksi, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Jumlah Transaksi',
+                data: transaksiData,
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `Transaksi: ${context.parsed.y}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1,
+                        callback: function(value) {
+                            if (Number.isInteger(value)) {
+                                return value;
+                            }
+                        }
+                    }
+                },
+                x: {
+                    ticks: {
+                        maxRotation: 45,
+                        minRotation: 45
+                    }
+                }
+            }
+        }
+    });
+    
+    // Chart Keuntungan per Hari
+    chartKeuntungan = new Chart(ctxKeuntungan, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Keuntungan (Rp)',
+                data: keuntunganData,
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: 'rgba(75, 192, 192, 1)',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `Keuntungan: ${formatRupiah(context.parsed.y)}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return formatRupiah(value);
+                        }
+                    }
+                },
+                x: {
+                    ticks: {
+                        maxRotation: 45,
+                        minRotation: 45
+                    }
+                }
+            }
+        }
+    });
+    
+    // Chart Pendapatan per Hari
+    chartPendapatan = new Chart(ctxPendapatan, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Pendapatan (Rp)',
+                data: pendapatanData,
+                backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `Pendapatan: ${formatRupiah(context.parsed.y)}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return formatRupiah(value);
+                        }
+                    }
+                },
+                x: {
+                    ticks: {
+                        maxRotation: 45,
+                        minRotation: 45
+                    }
+                }
+            }
+        }
+    });
+    
+    renderChartPembayaran();
+}
+
+// ===== RENDER CHART METODE PEMBAYARAN (BAR CHART) =====
+function renderChartPembayaran() {
+    if (!checkChartJS()) {
+        return;
+    }
+    
+    const ctxPembayaran = document.getElementById('chartPembayaran');
+    const metodeList = document.getElementById('metodePembayaranList');
+    
+    if (!ctxPembayaran || !dataHarian || dataHarian.length === 0) {
+        if (metodeList) {
+            metodeList.innerHTML = '<div style="color: #666; text-align: center;">Tidak ada data pembayaran</div>';
+        }
+        return;
+    }
+    
+    const metodeData = {};
+    dataHarian.forEach(day => {
+        if (day.metode_pembayaran) {
+            Object.keys(day.metode_pembayaran).forEach(metode => {
+                const nilai = day.metode_pembayaran[metode] || 0;
+                metodeData[metode] = (metodeData[metode] || 0) + nilai;
+            });
+        }
+    });
+    
+    const metodeLabels = Object.keys(metodeData);
+    const metodeValues = Object.values(metodeData);
+    
+    if (metodeLabels.length === 0) {
+        let totalTunai = 0;
+        let totalNonTunai = 0;
+        
+        dataHarian.forEach(day => {
+            totalTunai += day.tunai || 0;
+            totalNonTunai += day.non_tunai || 0;
+        });
+        
+        if (totalTunai > 0 || totalNonTunai > 0) {
+            metodeLabels.push('TUNAI', 'NON TUNAI');
+            metodeValues.push(totalTunai, totalNonTunai);
+        } else {
+            if (metodeList) {
+                metodeList.innerHTML = '<div style="color: #666; text-align: center;">Tidak ada data pembayaran</div>';
+            }
+            ctxPembayaran.parentElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">Tidak ada data pembayaran</div>';
+            return;
+        }
+    }
+    
+    const totalPembayaran = metodeValues.reduce((a, b) => a + b, 0);
+    document.getElementById('totalPembayaranChart').textContent = formatRupiah(totalPembayaran);
+    
+    const backgroundColors = [
+        'rgba(255, 99, 132, 0.7)',
+        'rgba(54, 162, 235, 0.7)',
+        'rgba(255, 206, 86, 0.7)',
+        'rgba(75, 192, 192, 0.7)',
+        'rgba(153, 102, 255, 0.7)',
+        'rgba(255, 159, 64, 0.7)',
+        'rgba(199, 199, 199, 0.7)',
+        'rgba(83, 102, 255, 0.7)',
+        'rgba(40, 159, 64, 0.7)',
+        'rgba(255, 99, 71, 0.7)',
+        'rgba(30, 144, 255, 0.7)',
+        'rgba(138, 43, 226, 0.7)'
+    ];
+    
+    // BAR CHART untuk metode pembayaran (bukan pie chart)
+    chartPembayaran = new Chart(ctxPembayaran, {
+        type: 'bar',
+        data: {
+            labels: metodeLabels,
+            datasets: [{
+                label: 'Jumlah (Rp)',
+                data: metodeValues,
+                backgroundColor: backgroundColors.slice(0, metodeLabels.length),
+                borderColor: 'rgba(255, 255, 255, 0.8)',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const value = context.parsed.y;
+                            const percentage = totalPembayaran > 0 ? Math.round((value / totalPembayaran) * 100) : 0;
+                            return `${context.label}: ${formatRupiah(value)} (${percentage}%)`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return formatRupiah(value);
+                        }
+                    }
+                },
+                x: {
+                    ticks: {
+                        maxRotation: 45,
+                        minRotation: 45
+                    }
+                }
+            }
+        }
+    });
+    
+    if (metodeList) {
+        let html = '<table style="width: 100%; border-collapse: collapse;">';
+        html += '<thead><tr><th style="text-align: left; padding: 5px; border-bottom: 1px solid #eee;">Metode</th><th style="text-align: right; padding: 5px; border-bottom: 1px solid #eee;">Jumlah</th><th style="text-align: right; padding: 5px; border-bottom: 1px solid #eee;">%</th></tr></thead>';
+        html += '<tbody>';
+        
+        metodeLabels.forEach((metode, index) => {
+            const nilai = metodeValues[index];
+            const percentage = totalPembayaran > 0 ? Math.round((nilai / totalPembayaran) * 100) : 0;
+            const color = backgroundColors[index % backgroundColors.length];
+            
+            html += `
+                <tr>
+                    <td style="padding: 5px; border-bottom: 1px solid #f0f0f0;">
+                        <span style="display: inline-block; width: 10px; height: 10px; background: ${color}; border-radius: 2px; margin-right: 5px;"></span>
+                        ${metode}
+                    </td>
+                    <td style="text-align: right; padding: 5px; border-bottom: 1px solid #f0f0f0;">
+                        ${formatRupiah(nilai)}
+                    </td>
+                    <td style="text-align: right; padding: 5px; border-bottom: 1px solid #f0f0f0;">
+                        ${percentage}%
+                    </td>
+                </tr>
+            `;
+        });
+        
+        html += '</tbody>';
+        html += '<tfoot><tr><td colspan="3" style="padding: 8px; text-align: center; border-top: 2px solid #ddd;"><strong>Total: ${formatRupiah(totalPembayaran)}</strong></td></tr></tfoot>';
+        html += '</table>';
+        
+        metodeList.innerHTML = html;
+    }
+}
+
+// ===== EXPORT TRANSAKSI HARIAN =====
+function exportTransaksiHarian() {
+    if (!dataHarian || dataHarian.length === 0) {
+        showNotification('Tidak ada data untuk diexport', 'error');
+        return;
+    }
+    
+    let csv = 'Tanggal,Transaksi,Pendapatan (Rp),Keuntungan (Rp),Tunai (Rp),Non Tunai (Rp)\n';
+    
+    dataHarian.forEach(item => {
+        const tunai = item.tunai || 0;
+        const non_tunai = item.non_tunai || 0;
+        
+        csv += `"${item.tanggal || ''}",${item.transaksi || 0},${item.pendapatan || 0},${item.keuntungan || 0},${tunai},${non_tunai}\n`;
+    });
+    
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `laporan_transaksi_harian_${new Date().toISOString().slice(0,10)}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showNotification(`Data berhasil diexport (${dataHarian.length} baris)`, 'success');
+}
+
+// ===== REFRESH DATA HARIAN =====
+function refreshDataHarian() {
+    showNotification('Memuat ulang data transaksi harian...', 'info');
+    loadDataHarian();
+}
+
+// ===== FILTER KAS =====
+function filterKas() {
+    const select = document.getElementById('jenisKas');
+    const filter = select.value;
+    const dariTanggal = document.getElementById('kasDari').value;
+    const sampaiTanggal = document.getElementById('kasSampai').value;
+    const tbody = document.getElementById('bodyKas');
+    const totalElement = document.getElementById('totalKas');
+    
+    tbody.innerHTML = '';
+    
+    let filteredData = dataKas;
+    
+    if (filter !== 'all') {
+        filteredData = filteredData.filter(item => item.jenis === filter);
+    }
+    
+    if (dariTanggal) {
+        const [y, m, d] = dariTanggal.split('-');
+        const filterDate = new Date(y, m-1, d);
+        
+        filteredData = filteredData.filter(item => {
+            if (!item.tanggal) return false;
+            const [d, m, y] = item.tanggal.split('/');
+            const itemDate = new Date(y, m-1, d);
+            return itemDate >= filterDate;
+        });
+    }
+    
+    if (sampaiTanggal) {
+        const [y, m, d] = sampaiTanggal.split('-');
+        const filterDate = new Date(y, m-1, d);
+        
+        filteredData = filteredData.filter(item => {
+            if (!item.tanggal) return false;
+            const [d, m, y] = item.tanggal.split('/');
+            const itemDate = new Date(y, m-1, d);
+            return itemDate <= filterDate;
+        });
+    }
+    
+    let total = 0;
+    
+    if (filteredData.length > 0) {
+        filteredData.forEach(item => {
+            const row = document.createElement('tr');
+            
+            row.innerHTML = `
+                <td>${item.tanggal || '-'}</td>
+                <td>${item.jam || ''}</td>
+                <td>${item.jenisText || item.jenis || '-'}</td>
+                <td>${formatRupiah(item.jumlah || 0)}</td>
+                <td>${item.kasir || '-'}</td>
+                <td>${item.transaksiId || '-'}</td>
+                <td>${item.metode || '-'}</td>
+                <td>${item.bank || '-'}</td>
+                <td>${item.ref || '-'}</td>
+            `;
+            
+            tbody.appendChild(row);
+            total += (item.jumlah || 0);
+        });
+    } else {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = `<td colspan="9" style="padding: 50px; color: #666; text-align: center;">Tidak ada data untuk ditampilkan</td>`;
+        tbody.appendChild(emptyRow);
+    }
+    
+    totalElement.textContent = `Total: ${formatRupiah(total)} | Jumlah Data: ${filteredData.length}`;
+}
+
+function resetFilterKas() {
+    document.getElementById('kasDari').value = '';
+    document.getElementById('kasSampai').value = '';
+    document.getElementById('jenisKas').value = 'all';
+    filterKas();
+}
+
+function exportKas() {
+    if (dataKas.length === 0) {
+        showNotification('Tidak ada data untuk diexport', 'error');
+        return;
+    }
+    
+    const select = document.getElementById('jenisKas');
+    const filter = select.value;
+    const dariTanggal = document.getElementById('kasDari').value;
+    const sampaiTanggal = document.getElementById('kasSampai').value;
+    
+    let filteredData = dataKas;
+    
+    if (filter !== 'all') {
+        filteredData = filteredData.filter(item => item.jenis === filter);
+    }
+    
+    if (dariTanggal) {
+        const [y, m, d] = dariTanggal.split('-');
+        const filterDate = new Date(y, m-1, d);
+        filteredData = filteredData.filter(item => {
+            if (!item.tanggal) return false;
+            const [d, m, y] = item.tanggal.split('/');
+            const itemDate = new Date(y, m-1, d);
+            return itemDate >= filterDate;
+        });
+    }
+    
+    if (sampaiTanggal) {
+        const [y, m, d] = sampaiTanggal.split('-');
+        const filterDate = new Date(y, m-1, d);
+        filteredData = filteredData.filter(item => {
+            if (!item.tanggal) return false;
+            const [d, m, y] = item.tanggal.split('/');
+            const itemDate = new Date(y, m-1, d);
+            return itemDate <= filterDate;
+        });
+    }
+    
+    let csv = 'Tanggal,Jam,Jenis Kas,Jumlah (Rp),Kasir,ID Transaksi,Metode,Bank,Referensi\n';
+    
+    filteredData.forEach(item => {
+        csv += `"${item.tanggal || ''}","${item.jam || ''}","${item.jenisText || item.jenis || ''}",${item.jumlah || 0},"${item.kasir || ''}","${item.transaksiId || ''}","${item.metode || ''}","${item.bank || ''}","${item.ref || ''}"\n`;
+    });
+    
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `laporan_kas_${new Date().toISOString().slice(0,10)}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showNotification(`Data berhasil diexport (${filteredData.length} baris)`, 'success');
+}
+
+// ===== FUNGSI LAINNYA (EXISTING) =====
+async function loadDataPajak() {
+    try {
+        const response = await fetch('/api/laporan/pajak');
+        if (!response.ok) throw new Error('Gagal mengambil data pajak');
+        dataPajak = await response.json();
+        renderPajak();
+    } catch (error) {
+        console.error('Error loading pajak:', error);
+        showNotification('Gagal memuat data pajak', 'error');
+        dataPajak = [];
+        renderPajak();
+    }
+}
+
+async function loadDataKasbon() {
+    try {
+        const response = await fetch('/api/laporan/kasbon');
+        if (!response.ok) throw new Error('Gagal mengambil data kasbon');
+        dataKasbon = await response.json();
+        renderKasbon();
+    } catch (error) {
+        console.error('Error loading kasbon:', error);
+        showNotification('Gagal memuat data kasbon', 'error');
+        dataKasbon = [];
+        renderKasbon();
+    }
+}
+
+async function loadDataSelisih() {
+    try {
+        const response = await fetch('/api/laporan/selisih');
+        if (!response.ok) throw new Error('Gagal mengambil data selisih');
+        dataSelisih = await response.json();
+        renderSelisih();
+    } catch (error) {
+        console.error('Error loading selisih:', error);
+        showNotification('Gagal memuat data selisih', 'error');
+        dataSelisih = [];
+        renderSelisih();
+    }
+}
+
+async function loadDataTempo() {
+    try {
+        const response = await fetch('/api/laporan/tempo');
+        if (!response.ok) throw new Error('Gagal mengambil data tempo');
+        dataTempo = await response.json();
+        renderTempo();
+    } catch (error) {
+        console.error('Error loading tempo:', error);
+        showNotification('Gagal memuat data tempo', 'error');
+        dataTempo = [];
+        renderTempo();
+    }
+}
+
+async function loadDataPengeluaran() {
+    try {
+        const response = await fetch('/api/laporan/pengeluaran');
+        if (!response.ok) throw new Error('Gagal mengambil data pengeluaran');
+        dataPengeluaran = await response.json();
+        renderPengeluaran();
+    } catch (error) {
+        console.error('Error loading pengeluaran:', error);
+        showNotification('Gagal memuat data pengeluaran', 'error');
+        dataPengeluaran = [];
+        renderPengeluaran();
+    }
+}
+
+// Render functions existing
+function renderPajak() {
+    const tbody = document.getElementById('bodyPajak');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (dataPajak.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="padding: 50px; color: #666; text-align: center;">Tidak ada data untuk ditampilkan</td></tr>`;
+        return;
+    }
+    dataPajak.sort((a, b) => {
+        const dateA = a.tanggal ? new Date(a.tanggal.split('-').reverse().join('-')) : new Date(0);
+        const dateB = b.tanggal ? new Date(b.tanggal.split('-').reverse().join('-')) : new Date(0);
+        return dateB - dateA;
+    });
+    dataPajak.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${item.tanggal || '-'}</td><td>${item.supplier || '-'}</td><td>${item.faktur || '-'}</td><td>${item.npwp || '-'}</td><td>${formatRupiah(item.dpp || 0)}</td><td>${formatRupiah(item.ppn || 0)}</td><td>${formatRupiah(item.jumlah || 0)}</td><td>${item.keterangan || '-'}</td>`;
+        tbody.appendChild(row);
+    });
+}
+
+function renderKasbon() {
+    const tbody = document.getElementById('bodyKasbon');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (dataKasbon.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="padding: 50px; color: #666; text-align: center;">Tidak ada data untuk ditampilkan</td></tr>`;
+        return;
+    }
+    dataKasbon.sort((a, b) => {
+        const dateA = a.tanggal ? new Date(a.tanggal.split('-').reverse().join('-')) : new Date(0);
+        const dateB = b.tanggal ? new Date(b.tanggal.split('-').reverse().join('-')) : new Date(0);
+        return dateB - dateA;
+    });
+    dataKasbon.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${item.tanggal || '-'}</td><td>${item.karyawan || '-'}</td><td>${formatRupiah(item.jumlah || 0)}</td><td>${item.keterangan || '-'}</td>`;
+        tbody.appendChild(row);
+    });
+}
+
+function renderSelisih() {
+    const tbody = document.getElementById('bodySelisih');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (dataSelisih.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="padding: 50px; color: #666; text-align: center;">Tidak ada data untuk ditampilkan</td></tr>`;
+        return;
+    }
+    dataSelisih.sort((a, b) => {
+        const dateA = a.tanggal ? new Date(a.tanggal.split('-').reverse().join('-')) : new Date(0);
+        const dateB = b.tanggal ? new Date(b.tanggal.split('-').reverse().join('-')) : new Date(0);
+        return dateB - dateA;
+    });
+    dataSelisih.forEach(item => {
+        const row = document.createElement('tr');
+        const selisih = item.selisih || 0;
+        const selisihClass = selisih >= 0 ? 'color: #059669;' : 'color: #dc2626;';
+        const selisihText = selisih >= 0 ? `+${formatRupiah(selisih)}` : formatRupiah(selisih);
+        row.innerHTML = `<td>${item.tanggal || '-'}</td><td>${item.kasir || '-'}</td><td>${formatRupiah(item.sistem || 0)}</td><td>${formatRupiah(item.fisik || 0)}</td><td style="${selisihClass} font-weight: bold;">${selisihText}</td><td>${item.keterangan || '-'}</td>`;
+        tbody.appendChild(row);
+    });
+}
+
+function renderTempo() {
+    const tbody = document.getElementById('bodyTempo');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (dataTempo.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="padding: 50px; color: #666; text-align: center;">Tidak ada data untuk ditampilkan</td></tr>`;
+        return;
+    }
+    dataTempo.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${item.supplier || '-'}</td><td>${formatRupiah(item.total || 0)}</td><td>${formatRupiah(item.sisa || 0)}</td><td>${item.keterangan || '-'}</td>`;
+        tbody.appendChild(row);
+    });
+}
+
+function renderPengeluaran() {
+    const tbody = document.getElementById('bodyPengeluaran');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (dataPengeluaran.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="padding: 50px; color: #666; text-align: center;">Tidak ada data untuk ditampilkan</td></tr>`;
+        return;
+    }
+    dataPengeluaran.sort((a, b) => {
+        const dateA = a.tanggal ? new Date(a.tanggal.split('-').reverse().join('-')) : new Date(0);
+        const dateB = b.tanggal ? new Date(b.tanggal.split('-').reverse().join('-')) : new Date(0);
+        return dateB - dateA;
+    });
+    dataPengeluaran.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${item.tanggal || '-'}</td><td>${formatRupiah(item.nilai || 0)}</td><td>${item.keterangan || '-'}</td>`;
+        tbody.appendChild(row);
+    });
+}
+
+// ===== FUNGSI BARU: PEMBELIAN =====
+async function loadDataPembelian() {
+    try {
+        const response = await fetch('/api/laporan/pembelian');
+        if (!response.ok) throw new Error('Gagal mengambil data pembelian');
+        dataPembelian = await response.json();
+        renderPembelian();
+    } catch (error) {
+        console.error('Error loading pembelian:', error);
+        showNotification('Gagal memuat data pembelian', 'error');
+        dataPembelian = [];
+        renderPembelian();
+    }
+}
+
+function renderPembelian() {
+    const tbody = document.getElementById('bodyPembelian');
+    const totalElement = document.getElementById('totalPembelian');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    
+    if (dataPembelian.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="padding: 50px; color: #666; text-align: center;">Tidak ada data pembelian</td></tr>`;
+        totalElement.textContent = `Total: Rp 0 | Jumlah Data: 0`;
+        return;
+    }
+    
+    dataPembelian.sort((a, b) => {
+        const dateA = a.tanggal ? new Date(a.tanggal.split('-').reverse().join('-')) : new Date(0);
+        const dateB = b.tanggal ? new Date(b.tanggal.split('-').reverse().join('-')) : new Date(0);
+        return dateB - dateA;
+    });
+
+    let total = 0;
+
+    dataPembelian.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${item.tanggal || '-'}</td><td>${item.supplier || '-'}</td><td>${item.no_faktur || '-'}</td><td>${formatRupiah(item.total || 0)}</td><td>${item.keterangan || '-'}</td>`;
+        tbody.appendChild(row);
+        total += (item.total || 0);
+    });
+    
+    totalElement.textContent = `Total: ${formatRupiah(total)} | Jumlah Data: ${dataPembelian.length}`;
+}
+
+async function simpanPembelian() {
+    const tanggal = document.getElementById('pembelianTanggal').value;
+    const supplier = document.getElementById('pembelianSupplier').value;
+    const noFaktur = document.getElementById('pembelianNoFaktur').value;
+    const total = document.getElementById('pembelianTotal').value;
+    
+    if (!tanggal || !supplier || !noFaktur || !total) {
+        showNotification('Harap isi semua field yang wajib!', 'error');
+        return;
+    }
+    
+    showLoading(true);
+    
+    try {
+        const data = {
+            tanggal: tanggal,
+            supplier: supplier,
+            no_faktur: noFaktur,
+            total: parseFloat(total),
+            keterangan: document.getElementById('pembelianKeterangan').value
+        };
+        
+        const response = await fetch('/api/laporan/pembelian', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (!response.ok) throw new Error('Gagal menyimpan pembelian');
+        
+        showNotification('Data pembelian berhasil disimpan', 'success');
+        toggleForm('pembelian');
+        loadDataPembelian();
+        
+    } catch (error) {
+        console.error('Error simpan pembelian:', error);
+        showNotification('Gagal menyimpan data pembelian', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+function refreshDataPembelian() {
+    showNotification('Memuat ulang data pembelian...', 'info');
+    loadDataPembelian();
+}
+
+// ===== FUNGSI BARU: RETURAN =====
+async function loadDataReturan() {
+    try {
+        const response = await fetch('/api/laporan/returan');
+        if (!response.ok) throw new Error('Gagal mengambil data returan');
+        dataReturan = await response.json();
+        renderReturan();
+    } catch (error) {
+        console.error('Error loading returan:', error);
+        showNotification('Gagal memuat data returan', 'error');
+        dataReturan = [];
+        renderReturan();
+    }
+}
+
+function renderReturan() {
+    const tbody = document.getElementById('bodyReturan');
+    const totalElement = document.getElementById('totalReturan');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    
+    if (dataReturan.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="padding: 50px; color: #666; text-align: center;">Tidak ada data returan</td></tr>`;
+        totalElement.textContent = `Total: Rp 0 | Jumlah Data: 0`;
+        return;
+    }
+    
+    dataReturan.sort((a, b) => {
+        const dateA = a.tanggal ? new Date(a.tanggal.split('-').reverse().join('-')) : new Date(0);
+        const dateB = b.tanggal ? new Date(b.tanggal.split('-').reverse().join('-')) : new Date(0);
+        return dateB - dateA;
+    });
+
+    let total = 0;
+
+    dataReturan.forEach(item => {
+        const jenisLabel = item.jenis === 'supplier' ? 'Ke Supplier' : 'Dari Customer';
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${item.tanggal || '-'}</td><td>${jenisLabel}</td><td>${item.alasan || '-'}</td><td>${formatRupiah(item.nilai || 0)}</td><td>${item.keterangan || '-'}</td>`;
+        tbody.appendChild(row);
+        total += (item.nilai || 0);
+    });
+    
+    totalElement.textContent = `Total: ${formatRupiah(total)} | Jumlah Data: ${dataReturan.length}`;
+}
+
+async function simpanReturan() {
+    const tanggal = document.getElementById('returanTanggal').value;
+    const jenis = document.getElementById('returanJenis').value;
+    const alasan = document.getElementById('returanAlasan').value;
+    const nilai = document.getElementById('returanNilai').value;
+    
+    if (!tanggal || !jenis || !alasan || !nilai) {
+        showNotification('Harap isi semua field yang wajib!', 'error');
+        return;
+    }
+    
+    showLoading(true);
+    
+    try {
+        const data = {
+            tanggal: tanggal,
+            jenis: jenis,
+            alasan: alasan,
+            nilai: parseFloat(nilai),
+            keterangan: document.getElementById('returanKeterangan').value
+        };
+        
+        const response = await fetch('/api/laporan/returan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (!response.ok) throw new Error('Gagal menyimpan returan');
+        
+        showNotification('Data returan berhasil disimpan', 'success');
+        toggleForm('returan');
+        loadDataReturan();
+        
+    } catch (error) {
+        console.error('Error simpan returan:', error);
+        showNotification('Gagal menyimpan data returan', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+function refreshDataReturan() {
+    showNotification('Memuat ulang data returan...', 'info');
+    loadDataReturan();
+}
+
+// ===== FUNGSI BARU: BARANG TERLARIS =====
+async function loadBarangTerlaris() {
+    const periode = document.getElementById('periodeTerlaris').value;
+    console.log(`🔥 Memuat barang terlaris periode: ${periode}`);
+    showLoading(true);
+    
+    try {
+        const response = await fetch(`/api/laporan/barang-terlaris?periode=${periode}`);
+        if (!response.ok) throw new Error('Gagal mengambil data barang terlaris');
+        
+        const result = await response.json();
+        dataBarangTerlaris = result.data || [];
+        
+        const tbody = document.getElementById('bodyBarangTerlaris');
+        const footer = document.getElementById('totalTerlaris');
+        tbody.innerHTML = '';
+        
+        if (dataBarangTerlaris.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="padding: 50px; color: #666; text-align: center;">Tidak ada data penjualan</td></tr>`;
+            footer.textContent = 'Total Barang: 0';
+        } else {
+            dataBarangTerlaris.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td style="text-align:left; font-weight:bold;">${item.nama || '-'}</td>
+                    <td style="font-family:monospace;">${item.barcode || '-'}</td>
+                    <td>${item.kategori || '-'}</td>
+                    <td style="font-weight:bold; color:#16a34a;">${item.qty_terjual || 0}</td>
+                    <td>${formatRupiah(item.total_penjualan || 0)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            footer.textContent = `Total Barang: ${dataBarangTerlaris.length}`;
+        }
+    } catch (error) {
+        console.error('Error loading barang terlaris:', error);
+        showNotification('Gagal memuat data barang terlaris', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+function exportBarangTerlaris() {
+    if (dataBarangTerlaris.length === 0) {
+        showNotification('Tidak ada data untuk diexport', 'error');
+        return;
+    }
+    let csv = 'Rank,Nama Barang,Barcode,Kategori,Total Terjual,Total Omset\n';
+    dataBarangTerlaris.forEach((item, index) => {
+        csv += `${index+1},"${item.nama}","${item.barcode}","${item.kategori}",${item.qty_terjual},${item.total_penjualan}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `barang_terlaris_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showNotification('Export berhasil', 'success');
+}
+
+// ===== FUNGSI BARU: BARANG JARANG LAKU =====
+async function loadBarangJarangLaku() {
+    const periode = document.getElementById('periodeJarangLaku').value;
+    const filter = document.getElementById('filterJarangLaku').value;
+    console.log(`📉 Memuat barang jarang laku periode: ${periode}, filter: ${filter}`);
+    showLoading(true);
+    
+    try {
+        const response = await fetch(`/api/laporan/barang-jarang-laku?periode=${periode}&filter=${filter}`);
+        if (!response.ok) throw new Error('Gagal mengambil data barang jarang laku');
+        
+        const result = await response.json();
+        dataBarangJarangLaku = result.data || [];
+        
+        const tbody = document.getElementById('bodyBarangJarangLaku');
+        const footer = document.getElementById('totalJarangLaku');
+        tbody.innerHTML = '';
+        
+        if (dataBarangJarangLaku.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="padding: 50px; color: #666; text-align: center;">Tidak ada data ditemukan</td></tr>`;
+            footer.textContent = 'Total Barang: 0';
+        } else {
+            dataBarangJarangLaku.forEach(item => {
+                let statusBadge = '';
+                if (item.qty_terjual === 0) statusBadge = '<span style="background:#ef4444;color:white;padding:2px 6px;border-radius:4px;font-size:10px;">DEAD STOCK</span>';
+                else if (item.hari_sejak_terakhir_jual > 60) statusBadge = '<span style="background:#f59e0b;color:white;padding:2px 6px;border-radius:4px;font-size:10px;">SANGAT LAMA</span>';
+                else statusBadge = '<span style="background:#3b82f6;color:white;padding:2px 6px;border-radius:4px;font-size:10px;">LAMA</span>';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="text-align:left; font-weight:bold;">${item.nama || '-'}</td>
+                    <td style="font-family:monospace;">${item.barcode || '-'}</td>
+                    <td>${item.kategori || '-'}</td>
+                    <td>${item.stok || 0}</td>
+                    <td style="color:${item.qty_terjual===0?'#ef4444':'#333'}; font-weight:bold;">${item.qty_terjual}</td>
+                    <td>${item.transaksi_terakhir === '-' ? 'Belum Pernah' : item.transaksi_terakhir}</td>
+                    <td>${statusBadge}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            footer.textContent = `Total Barang: ${dataBarangJarangLaku.length}`;
+        }
+    } catch (error) {
+        console.error('Error loading barang jarang laku:', error);
+        showNotification('Gagal memuat data barang jarang laku', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+function exportBarangJarangLaku() {
+    if (dataBarangJarangLaku.length === 0) {
+        showNotification('Tidak ada data untuk diexport', 'error');
+        return;
+    }
+    let csv = 'Nama Barang,Barcode,Kategori,Stok,Terjual,Status\n';
+    dataBarangJarangLaku.forEach(item => {
+        csv += `"${item.nama}","${item.barcode}","${item.kategori}",${item.stok},${item.qty_terjual},"${item.qty_terjual===0?'Dead Stock':'Jarang Laku'}"\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `barang_jarang_laku_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showNotification('Export berhasil', 'success');
+}
+
+// ===== FUNGSI BARU: SHIFT KASIR =====
+async function loadShiftKasir() {
+    const tanggal = document.getElementById('shiftTanggal').value || new Date().toISOString().split('T')[0];
+    console.log(`💼 Memuat laporan shift tanggal: ${tanggal}`);
+    showLoading(true);
+    
+    try {
+        const response = await fetch(`/api/laporan/shift-kasir?tanggal=${tanggal}`);
+        if (!response.ok) throw new Error('Gagal mengambil data shift kasir');
+        
+        const result = await response.json();
+        dataShiftKasir = result.data || [];
+        
+        const tbody = document.getElementById('bodyShiftKasir');
+        const footer = document.getElementById('totalShiftKasir');
+        tbody.innerHTML = '';
+        
+        if (dataShiftKasir.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="padding: 50px; color: #666; text-align: center;">Tidak ada transaksi pada tanggal ini</td></tr>`;
+            footer.textContent = 'Total Omset: Rp 0';
+        } else {
+            let totalOmset = 0;
+            dataShiftKasir.forEach(item => {
+                totalOmset += item.total_pendapatan;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="text-align:left; font-weight:bold;">${item.kasir}</td>
+                    <td>${item.total_transaksi}</td>
+                    <td style="font-weight:bold; color:#16a34a;">${formatRupiah(item.total_pendapatan)}</td>
+                    <td>${formatRupiah(item.rata_transaksi)}</td>
+                    <td>${item.total_qty}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            footer.textContent = `Total Omset: ${formatRupiah(totalOmset)}`;
+        }
+    } catch (error) {
+        console.error('Error loading shift kasir:', error);
+        showNotification('Gagal memuat data shift kasir', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+function resetShiftFilter() {
+    document.getElementById('shiftTanggal').value = new Date().toISOString().split('T')[0];
+    loadShiftKasir();
+}
+
+function exportShiftKasir() {
+    if (dataShiftKasir.length === 0) {
+        showNotification('Tidak ada data untuk diexport', 'error');
+        return;
+    }
+    let csv = 'Nama Kasir,Jumlah Transaksi,Total Penjualan,Rata-rata,Total Qty\n';
+    dataShiftKasir.forEach(item => {
+        csv += `"${item.kasir}",${item.total_transaksi},${item.total_pendapatan},${item.rata_transaksi},${item.total_qty}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `shift_kasir_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showNotification('Export berhasil', 'success');
+}
+
+
+// ===== FORM FUNCTIONS =====
+function toggleForm(type) {
+    const form = document.getElementById(`form${type.charAt(0).toUpperCase() + type.slice(1)}`);
+    if (form) {
+        form.classList.toggle('active');
+        
+        if (form.classList.contains('active')) {
+            resetForm(type);
+        }
+        
+        if (type === 'selisih') {
+            const sistem = document.getElementById('selisihSistem');
+            const fisik = document.getElementById('selisihFisik');
+            const selisih = document.getElementById('selisihSelisih');
+            
+            if (sistem && fisik && selisih) {
+                sistem.addEventListener('input', hitungSelisih);
+                fisik.addEventListener('input', hitungSelisih);
+            }
+        }
+    }
+}
+
+function hitungSelisih() {
+    const sistem = parseFloat(document.getElementById('selisihSistem').value) || 0;
+    const fisik = parseFloat(document.getElementById('selisihFisik').value) || 0;
+    const selisihValue = fisik - sistem;
+    document.getElementById('selisihSelisih').value = selisihValue;
+}
+
+function resetForm(type) {
+    const today = new Date().toISOString().split('T')[0];
+    const formId = `form${type.charAt(0).toUpperCase() + type.slice(1)}`;
+    const form = document.getElementById(formId);
+    
+    if (!form) return;
+    
+    const inputs = form.querySelectorAll('input, textarea, select');
+    inputs.forEach(input => {
+        if (input.type === 'date') {
+            input.value = today;
+        } else if (input.type !== 'button' && input.type !== 'submit') {
+            input.value = '';
+        }
+    });
+    
+    if (type === 'selisih') {
+        hitungSelisih();
+    }
+}
+
+// ===== SAVE FUNCTIONS (EXISTING) =====
+async function simpanPajak() {
+    const tanggal = document.getElementById('pajakTanggal').value;
+    const supplier = document.getElementById('pajakSupplier').value;
+    const faktur = document.getElementById('pajakFaktur').value;
+    
+    if (!tanggal || !supplier || !faktur) {
+        showNotification('Harap isi semua field yang wajib!', 'error');
+        return;
+    }
+    
+    showLoading(true);
+    
+    try {
+        const data = {
+            tanggal: tanggal,
+            supplier: supplier,
+            faktur: faktur,
+            npwp: document.getElementById('pajakNPWP').value,
+            dpp: parseFloat(document.getElementById('pajakDPP').value) || 0,
+            ppn: parseFloat(document.getElementById('pajakPPN').value) || 0,
+            jumlah: parseFloat(document.getElementById('pajakJumlah').value) || 0,
+            keterangan: document.getElementById('pajakKeterangan').value
+        };
+        
+        const response = await fetch('/api/laporan/pajak', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (!response.ok) throw new Error('Gagal menyimpan pajak');
+        
+        showNotification('Data pajak berhasil disimpan', 'success');
+        toggleForm('pajak');
+        loadDataPajak();
+        
+    } catch (error) {
+        console.error('Error simpan pajak:', error);
+        showNotification('Gagal menyimpan data pajak', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+async function simpanKasbon() {
+    const tanggal = document.getElementById('kasbonTanggal').value;
+    const karyawan = document.getElementById('kasbonKaryawan').value;
+    const jumlah = document.getElementById('kasbonJumlah').value;
+    
+    if (!tanggal || !karyawan || !jumlah) {
+        showNotification('Harap isi semua field yang wajib!', 'error');
+        return;
+    }
+    
+    showLoading(true);
+    
+    try {
+        const data = {
+            tanggal: tanggal,
+            karyawan: karyawan,
+            jumlah: parseFloat(jumlah) || 0,
+            keterangan: document.getElementById('kasbonKeterangan').value
+        };
+        
+        const response = await fetch('/api/laporan/kasbon', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (!response.ok) throw new Error('Gagal menyimpan kasbon');
+        
+        showNotification('Data kasbon berhasil disimpan', 'success');
+        toggleForm('kasbon');
+        loadDataKasbon();
+        
+    } catch (error) {
+        console.error('Error simpan kasbon:', error);
+        showNotification('Gagal menyimpan data kasbon', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+async function simpanSelisih() {
+    const tanggal = document.getElementById('selisihTanggal').value;
+    const kasir = document.getElementById('selisihKasir').value;
+    const sistem = document.getElementById('selisihSistem').value;
+    
+    if (!tanggal || !kasir || !sistem) {
+        showNotification('Harap isi semua field yang wajib!', 'error');
+        return;
+    }
+    
+    showLoading(true);
+    
+    try {
+        const data = {
+            tanggal: tanggal,
+            kasir: kasir,
+            sistem: parseFloat(sistem) || 0,
+            fisik: parseFloat(document.getElementById('selisihFisik').value) || 0,
+            selisih: parseFloat(document.getElementById('selisihSelisih').value) || 0,
+            keterangan: document.getElementById('selisihKeterangan').value
+        };
+        
+        const response = await fetch('/api/laporan/selisih', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (!response.ok) throw new Error('Gagal menyimpan selisih');
+        
+        showNotification('Data selisih berhasil disimpan', 'success');
+        toggleForm('selisih');
+        loadDataSelisih();
+        
+    } catch (error) {
+        console.error('Error simpan selisih:', error);
+        showNotification('Gagal menyimpan data selisih', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+async function simpanTempo() {
+    const supplier = document.getElementById('tempoSupplier').value;
+    const total = document.getElementById('tempoTotal').value;
+    
+    if (!supplier || !total) {
+        showNotification('Harap isi semua field yang wajib!', 'error');
+        return;
+    }
+    
+    showLoading(true);
+    
+    try {
+        const data = {
+            supplier: supplier,
+            total: parseFloat(total) || 0,
+            sisa: parseFloat(document.getElementById('tempoSisa').value) || 0,
+            keterangan: document.getElementById('tempoKeterangan').value
+        };
+        
+        const response = await fetch('/api/laporan/tempo', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (!response.ok) throw new Error('Gagal menyimpan tempo');
+        
+        showNotification('Data tempo berhasil disimpan', 'success');
+        toggleForm('tempo');
+        loadDataTempo();
+        
+    } catch (error) {
+        console.error('Error simpan tempo:', error);
+        showNotification('Gagal menyimpan data tempo', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+async function simpanPengeluaran() {
+    const tanggal = document.getElementById('pengeluaranTanggal').value;
+    const nilai = document.getElementById('pengeluaranNilai').value;
+    
+    if (!tanggal || !nilai) {
+        showNotification('Harap isi semua field yang wajib!', 'error');
+        return;
+    }
+    
+    showLoading(true);
+    
+    try {
+        const data = {
+            tanggal: tanggal,
+            nilai: parseFloat(nilai) || 0,
+            keterangan: document.getElementById('pengeluaranKeterangan').value
+        };
+        
+        const response = await fetch('/api/laporan/pengeluaran', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (!response.ok) throw new Error('Gagal menyimpan pengeluaran');
+        
+        showNotification('Data pengeluaran berhasil disimpan', 'success');
+        toggleForm('pengeluaran');
+        loadDataPengeluaran();
+        
+    } catch (error) {
+        console.error('Error simpan pengeluaran:', error);
+        showNotification('Gagal menyimpan data pengeluaran', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// ===== DEBUG FUNCTIONS =====
+function toggleDebugPanel() {
+    const panel = document.getElementById('debugPanel');
+    panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+}
+
+// ===== INITIALIZATION =====
+async function init() {
+    console.log('🚀 Initializing Laporan System...');
+    
+    const user = await checkSession();
+    if (!user) return;
+    
+    const today = new Date().toISOString().split('T')[0];
+    const firstDay = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+    
+    document.getElementById('kasDari').value = firstDay;
+    document.getElementById('kasSampai').value = today;
+    document.getElementById('shiftTanggal').value = today;
+    
+    document.querySelectorAll('input[type="date"]').forEach(input => {
+        if (!input.id.includes('Dari') && !input.id.includes('Sampai') && !input.id.includes('kas') && !input.id.includes('shift')) {
+            input.value = today;
+        }
+    });
+    
+    await loadDataHarian();
+    
+    document.getElementById('periodeHarian').addEventListener('change', function() {
+        const customRangeDiv = document.getElementById('customRangeHarian');
+        if (this.value === 'custom') {
+            customRangeDiv.style.display = 'flex';
+        } else {
+            customRangeDiv.style.display = 'none';
+        }
+    });
+    
+    startAutoRefresh(30000);
+    
+    console.log('✅ Laporan System ready');
+    showNotification('Laporan system siap! Data auto-refresh setiap 30 detik.', 'success', 2000);
+    
+    updateDebugInfo();
+}
+
+// ===== EVENT LISTENERS =====
+document.addEventListener('DOMContentLoaded', init);
+
+window.addEventListener('beforeunload', () => {
+    stopAutoRefresh();
+});
+
+// ===== EXPORT FUNCTIONS =====
+window.openTab = openTab;
+window.toggleForm = toggleForm;
+window.hitungSelisih = hitungSelisih;
+window.simpanPajak = simpanPajak;
+window.simpanKasbon = simpanKasbon;
+window.simpanSelisih = simpanSelisih;
+window.simpanTempo = simpanTempo;
+window.simpanPengeluaran = simpanPengeluaran;
+window.simpanPembelian = simpanPembelian;
+window.simpanReturan = simpanReturan;
+window.filterKas = filterKas;
+window.resetFilterKas = resetFilterKas;
+window.exportKas = exportKas;
+window.exportTransaksiHarian = exportTransaksiHarian;
+window.filterTransaksiHarian = filterTransaksiHarian;
+window.refreshDataHarian = refreshDataHarian;
+window.refreshDataKas = refreshDataKas;
+window.refreshDataPajak = refreshDataPajak;
+window.refreshDataKasbon = refreshDataKasbon;
+window.refreshDataSelisih = refreshDataSelisih;
+window.refreshDataTempo = refreshDataTempo;
+window.refreshDataPengeluaran = refreshDataPengeluaran;
+window.refreshDataPembelian = refreshDataPembelian;
+window.refreshDataReturan = refreshDataReturan;
+window.logout = logout;
+window.toggleDebugPanel = toggleDebugPanel;
+window.forceRefreshAll = forceRefreshAll;
+window.loadBarangTerlaris = loadBarangTerlaris;
+window.loadBarangJarangLaku = loadBarangJarangLaku;
+window.loadShiftKasir = loadShiftKasir;
+window.resetShiftFilter = resetShiftFilter;
+window.exportBarangTerlaris = exportBarangTerlaris;
+window.exportBarangJarangLaku = exportBarangJarangLaku;
+window.exportShiftKasir = exportShiftKasir;
+</script>
+
+</body>
+</html>

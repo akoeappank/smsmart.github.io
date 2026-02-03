@@ -1,0 +1,937 @@
+[
+  {
+    "id": 1768628974145,
+    "tanggal": "17/1/2026",
+    "jam": "13.49.34",
+    "shiftId": "",
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "tes1234",
+        "qty": 1
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768629626299,
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "tes1234",
+        "qty": 3
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768630079899,
+    "jenis": "NON_TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1
+      }
+    ],
+    "extra": {
+      "metode": "QRIS",
+      "bank": "",
+      "ref": "1234567890"
+    }
+  },
+  {
+    "id": 1768630108581,
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768631501561,
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 3
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768631557988,
+    "jenis": "NON_TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 5
+      }
+    ],
+    "extra": {
+      "metode": "QRIS",
+      "bank": "",
+      "ref": "123456778"
+    }
+  },
+  {
+    "id": 1768631640195,
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 10
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768632613161,
+    "tanggal": "17/1/2026",
+    "jam": "14.50.13",
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 4
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768632896648,
+    "tanggal": "17/1/2026",
+    "jam": "14.54.56",
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768632933464,
+    "tanggal": "17/1/2026",
+    "jam": "14.55.33",
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 3,
+        "harga": 11000
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768635190630,
+    "tanggal": "17/1/2026",
+    "jam": "15.33.10",
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 2,
+        "harga": 11000
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768635217814,
+    "tanggal": "17/1/2026",
+    "jam": "15.33.37",
+    "jenis": "TUNAI",
+    "customer": "",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000
+      }
+    ],
+    "extra": {}
+  },
+  {
+    "id": 1768637574772,
+    "tanggal": "17/1/2026",
+    "jam": "16.12.54",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 1
+      }
+    ],
+    "extra": {},
+    "holdId": null
+  },
+  {
+    "id": 1768637600102,
+    "tanggal": "17/1/2026",
+    "jam": "16.13.20",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 1
+      }
+    ],
+    "extra": {},
+    "holdId": null
+  },
+  {
+    "id": 1768637673038,
+    "tanggal": "17/1/2026",
+    "jam": "16.14.33",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 3
+      }
+    ],
+    "extra": {},
+    "holdId": null
+  },
+  {
+    "id": 1768638917675,
+    "tanggal": "17/1/2026",
+    "jam": "16.35.17",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 1
+      }
+    ],
+    "extra": {},
+    "holdId": null
+  },
+  {
+    "id": 1768638948618,
+    "tanggal": "17/1/2026",
+    "jam": "16.35.48",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 2
+      }
+    ],
+    "extra": {},
+    "holdId": null
+  },
+  {
+    "id": 1768638967732,
+    "tanggal": "17/1/2026",
+    "jam": "16.36.07",
+    "jenis": "NON_TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 1
+      }
+    ],
+    "extra": {
+      "metode": "QRIS",
+      "bank": "BCA",
+      "ref": "1234556778"
+    },
+    "holdId": null
+  },
+  {
+    "id": 1768650698080,
+    "tanggal": "17/1/2026",
+    "jam": "19.51.38",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 2
+      }
+    ],
+    "extra": {},
+    "holdId": null
+  },
+  {
+    "id": 1768650769104,
+    "tanggal": "17/1/2026",
+    "jam": "19.52.49",
+    "jenis": "NON_TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 5
+      }
+    ],
+    "extra": {
+      "metode": "QRIS",
+      "bank": "",
+      "ref": "55000"
+    },
+    "holdId": null
+  },
+  {
+    "id": 1768650890280,
+    "tanggal": "17/1/2026",
+    "jam": "19.54.50",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 1
+      }
+    ],
+    "extra": {},
+    "holdId": null
+  },
+  {
+    "id": 1768651663113,
+    "tanggal": "17/1/2026",
+    "jam": "20.07.43",
+    "shiftId": null,
+    "jenis": "NON_TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 4
+      }
+    ],
+    "extra": {
+      "metode": "QRIS",
+      "bank": "",
+      "ref": "123456789"
+    },
+    "holdId": 1768651622642
+  },
+  {
+    "id": 1768653644229,
+    "tanggal": "17/1/2026",
+    "jam": "20.40.44",
+    "shiftId": null,
+    "jenis": "NON_TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "ROKOK REGION",
+        "harga": 11000,
+        "qty": 2
+      }
+    ],
+    "extra": {
+      "metode": "QRIS",
+      "bank": "",
+      "ref": "12345678"
+    },
+    "holdId": 1768653631859
+  },
+  {
+    "id": 1768887969369,
+    "tanggal": "20/1/2026",
+    "jam": "13.46.09",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "ROKOK REGION"
+      }
+    ],
+    "shiftId": "",
+    "customer": ""
+  },
+  {
+    "id": 1768889536895,
+    "tanggal": "20/1/2026",
+    "jam": "14.12.16",
+    "jenis": "NON_TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 10,
+        "harga": 11000,
+        "nama": "ROKOK REGION"
+      }
+    ],
+    "total": 110000,
+    "customer": "",
+    "kasir": "kasir",
+    "extra": {
+      "metode": "QRIS",
+      "bank": "MANDIRI",
+      "ref": "123456767"
+    },
+    "memberId": null
+  },
+  {
+    "id": 1768893542609,
+    "tanggal": "20/1/2026",
+    "jam": "15.19.02",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 4,
+        "harga": 11000,
+        "nama": "ROKOK REGION"
+      }
+    ],
+    "total": 44000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768893592705,
+    "tanggal": "20/1/2026",
+    "jam": "15.19.52",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "ROKOK REGION"
+      }
+    ],
+    "total": 11000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768907308730,
+    "tanggal": "20/1/2026",
+    "jam": "19.08.28",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "ROKOK REGION"
+      }
+    ],
+    "total": 11000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768909053664,
+    "tanggal": "20/1/2026",
+    "jam": "19.37.33",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 15,
+        "harga": 11000,
+        "nama": "ROKOK REGION"
+      }
+    ],
+    "total": 165000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768912254939,
+    "tanggal": "20/1/2026",
+    "jam": "20.30.54",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 2,
+        "harga": 11000,
+        "nama": "ROKOK REGION"
+      }
+    ],
+    "total": 22000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768923231860,
+    "tanggal": "20/1/2026",
+    "jam": "23.33.51",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "REGION KRETEK"
+      }
+    ],
+    "total": 11000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768924866982,
+    "tanggal": "21/1/2026",
+    "jam": "00.01.06",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "REGION KRETEK"
+      }
+    ],
+    "total": 11000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768925063498,
+    "tanggal": "21/1/2026",
+    "jam": "00.04.23",
+    "jenis": "NON_TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "REGION KRETEK"
+      }
+    ],
+    "total": 11000,
+    "customer": "",
+    "kasir": "teskasir",
+    "extra": {
+      "metode": "QRIS",
+      "bank": "MANDIRI",
+      "ref": "12345"
+    }
+  },
+  {
+    "id": 1768975274912,
+    "tanggal": "21/1/2026",
+    "jam": "14.01.15",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "REGION KRETEK"
+      }
+    ],
+    "total": 11000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768978500648,
+    "tanggal": "21/1/2026",
+    "jam": "14.55.00",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8997021110059",
+        "qty": 3,
+        "harga": 6000,
+        "nama": "GARAM HALUS BIASA"
+      },
+      {
+        "barcode": "8992770011084",
+        "qty": 4,
+        "harga": 6000,
+        "nama": "AJINAMOTO 100G"
+      },
+      {
+        "barcode": "711844110144",
+        "qty": 1,
+        "harga": 8000,
+        "nama": "ABC KECAP MANIS PCH 250ML"
+      },
+      {
+        "barcode": "711844110021",
+        "qty": 2,
+        "harga": 30900,
+        "nama": "ABC KECAP MANIS PET 600ML"
+      },
+      {
+        "barcode": "896867700326",
+        "qty": 2,
+        "harga": 3000,
+        "nama": "CLUB 600ML"
+      }
+    ],
+    "total": 117800,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768997005399,
+    "tanggal": "21/1/2026",
+    "jam": "20.03.25",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 10,
+        "harga": 11000,
+        "nama": "REGION KRETEK"
+      }
+    ],
+    "total": 110000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1768997207791,
+    "tanggal": "21/1/2026",
+    "jam": "20.06.47",
+    "jenis": "NON_TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "REGION KRETEK"
+      }
+    ],
+    "total": 11000,
+    "customer": "",
+    "kasir": "teskasir",
+    "extra": {
+      "metode": "QRIS",
+      "bank": "MANDIRI",
+      "ref": "123"
+    }
+  },
+  {
+    "id": 1768999676539,
+    "tanggal": "21/1/2026",
+    "jam": "20.47.56",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "REGION KRETEK"
+      }
+    ],
+    "total": 11000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1769006770332,
+    "tanggal": "21/1/2026",
+    "jam": "22.46.10",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 1,
+        "harga": 11000,
+        "nama": "REGION KRETEK"
+      }
+    ],
+    "total": 11000,
+    "customer": "",
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1769153838536,
+    "tanggal": "23/1/2026",
+    "jam": "16.37.18",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "qty": 4,
+        "harga": 11000,
+        "nama": "REGION KRETEK"
+      }
+    ],
+    "total": 44000,
+    "customer": null,
+    "kasir": "teskasir"
+  },
+  {
+    "id": 1769168781139,
+    "tanggal": "23/1/2026",
+    "jam": "19.46.21",
+    "tanggal_iso": "2026-01-23T11:46:21.139Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "REGION KRETEK",
+        "harga": 11000,
+        "qty": 1,
+        "subtotal": 11000
+      }
+    ],
+    "total": 11000,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {},
+    "created_at": "2026-01-23T11:46:21.139Z"
+  },
+  {
+    "id": 1769171338709,
+    "tanggal": "23/1/2026",
+    "jam": "20.28.58",
+    "tanggal_iso": "2026-01-23T12:28:58.709Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "REGION KRETEK",
+        "harga": 11000,
+        "qty": 2,
+        "subtotal": 22000
+      }
+    ],
+    "total": 22000,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {},
+    "created_at": "2026-01-23T12:28:58.709Z"
+  },
+  {
+    "id": 1769172095865,
+    "tanggal": "23/1/2026",
+    "jam": "20.41.35",
+    "tanggal_iso": "2026-01-23T12:41:35.865Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8991071010024",
+        "nama": "REGION KRETEK",
+        "harga": 11000,
+        "qty": 1,
+        "subtotal": 11000
+      }
+    ],
+    "total": 11000,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {},
+    "created_at": "2026-01-23T12:41:35.865Z"
+  },
+  {
+    "id": 1769308982259,
+    "tanggal": "25/1/2026",
+    "jam": "10.43.02",
+    "tanggal_iso": "2026-01-25T02:43:02.259Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "711844110113",
+        "nama": "ABC KECAP MANIS PET 130ML",
+        "harga": 8000,
+        "qty": 1,
+        "subtotal": 8000
+      }
+    ],
+    "total": 8000,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {},
+    "created_at": "2026-01-25T02:43:02.259Z"
+  },
+  {
+    "id": 1769402368104,
+    "tanggal": "26/1/2026",
+    "jam": "12.39.28",
+    "tanggal_iso": "2026-01-26T04:39:28.104Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "8596",
+        "nama": "ABC ALKALINE A2 1.5V",
+        "harga": 6000,
+        "qty": 1,
+        "subtotal": 6000
+      }
+    ],
+    "total": 6000,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {},
+    "created_at": "2026-01-26T04:39:28.104Z"
+  },
+  {
+    "id": 1769408165693,
+    "tanggal": "26/1/2026",
+    "jam": "14.16.05",
+    "tanggal_iso": "2026-01-26T06:16:05.693Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "7845",
+        "nama": "ABC ALKALINE A3 1.5V",
+        "harga": 5000,
+        "qty": 1,
+        "subtotal": 5000
+      }
+    ],
+    "total": 5000,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {},
+    "created_at": "2026-01-26T06:16:05.693Z"
+  },
+  {
+    "id": 1769425887137,
+    "tanggal": "26/1/2026",
+    "jam": "19.11.27",
+    "tanggal_iso": "2026-01-26T11:11:27.137Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "7845",
+        "nama": "ABC ALKALINE A3 1.5V",
+        "harga": 5000,
+        "qty": 1,
+        "subtotal": 5000
+      }
+    ],
+    "total": 5000,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {},
+    "created_at": "2026-01-26T11:11:27.137Z"
+  },
+  {
+    "id": 1769655132151,
+    "tanggal": "29/1/2026",
+    "jam": "11.52.12",
+    "tanggal_iso": "2026-01-29T02:52:12.151Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "711844140127",
+        "nama": "ABC KECAP INGGRIS 195 ML",
+        "harga": 16500,
+        "qty": 1,
+        "subtotal": 16500
+      }
+    ],
+    "total": 16500,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {},
+    "created_at": "2026-01-29T02:52:12.151Z"
+  },
+  {
+    "id": 1769659979997,
+    "tanggal": "29/1/2026",
+    "jam": "13.12.59",
+    "tanggal_iso": "2026-01-29T04:12:59.997Z",
+    "jenis": "NON_TUNAI",
+    "items": [
+      {
+        "barcode": "8596",
+        "nama": "ABC ALKALINE A2 1.5V",
+        "harga": 6000,
+        "qty": 10,
+        "subtotal": 60000
+      }
+    ],
+    "total": 60000,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {
+      "metode": "QRIS",
+      "bank": "BRI",
+      "ref": "123"
+    },
+    "created_at": "2026-01-29T04:12:59.997Z"
+  },
+  {
+    "id": 1769865339362,
+    "tanggal": "31/1/2026",
+    "jam": "21.15.39",
+    "tanggal_iso": "2026-01-31T13:15:39.362Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "711844110021",
+        "nama": "ABC KECAP MANIS PET 600ML",
+        "harga": 30900,
+        "qty": 10,
+        "subtotal": 309000
+      }
+    ],
+    "total": 309000,
+    "diskon": 0,
+    "subtotal": 309000,
+    "customer": null,
+    "kasir": "teskasir",
+    "extra": {},
+    "promo": null,
+    "created_at": "2026-01-31T13:15:39.362Z"
+  },
+  {
+    "id": 1769952532462,
+    "tanggal": "1/2/2026",
+    "jam": "21.28.52",
+    "tanggal_iso": "2026-02-01T13:28:52.462Z",
+    "jenis": "TUNAI",
+    "items": [
+      {
+        "barcode": "711844154506",
+        "nama": "ABC SPECIAL COCOPANDAN  450 ML",
+        "harga": 28000,
+        "qty": 4,
+        "subtotal": 112000
+      }
+    ],
+    "total": 92000,
+    "diskon": 20000,
+    "subtotal": 112000,
+    "customer": 1769408888200,
+    "kasir": "teskasir",
+    "extra": {
+      "promo_nama": "Promo Ramadhan",
+      "promo_diskon": ""
+    },
+    "promo": "RTHBZ3",
+    "created_at": "2026-02-01T13:28:52.462Z"
+  }
+]

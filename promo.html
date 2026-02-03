@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Promo — SmsMart</title>
+
+<style>
+/* ===== STYLE DARI DASHBOARD.HTML (DIPERTAHANKAN) ===== */
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f6f8;overflow:hidden}
+header{
+  position:fixed;top:0;left:0;right:0;height:60px;background:#16a085;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:1000
+}
+aside{
+  position:fixed;top:60px;left:0;bottom:0;width:240px;background:#f1f5f9;padding:15px 10px;
+  overflow-y: auto;
+}
+.brand{text-align:center;font-size:20px;font-weight:bold;color:#6b21a8;margin-bottom:15px}
+.menu-btn{
+  display:block;margin:8px 0;padding:12px;border-radius:8px;color:#fff;text-decoration:none;
+  font-weight:bold;text-align:center;transition:0.2s;
+}
+.menu-btn:hover{filter:brightness(0.9)}
+.menu-btn.active{outline:3px solid rgba(255,255,255,.6);transform:scale(1.03)}
+
+/* Warna Menu Sesuai Referensi */
+.dashboard{background:#16a34a}
+.barang{background:#f59e0b}
+.laporan{background:#9333ea}
+.user{background:#92400e}
+.supplier{background:#06b6d4}
+.member{background:#db2777}
+.promo{background:#e74c3c}
+.cetak-label{background:#011fff}
+
+/* --- PENGATURAN SCROLLING UTAMA --- */
+main{
+  margin-left:240px;
+  padding:20px;
+  padding-top:80px;
+  height:100vh;
+  overflow:hidden; /* Mencegah scroll di body utama */
+  display:flex;
+  flex-direction:column; /* Menyusun elemen vertikal (Form lalu Tabel) */
+  gap: 15px; /* Jarak antar elemen */
+}
+
+/* Box Container */
+.box{background:#fff;padding:15px;border-radius:10px; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+
+/* ===== KUSTOMISASI FORM (TIDAK DI-SCROLL) ===== */
+.form-compact-container {
+    /* Form ini akan menetap di atas */
+    flex-shrink: 0; 
+}
+
+.form-row-compact {
+    display: grid;
+    grid-template-columns: 1.5fr 0.8fr 0.8fr 0.8fr 1.2fr 1.2fr 0.6fr;
+    gap: 8px;
+    align-items: end;
+}
+.form-group-compact {
+    display: flex;
+    flex-direction: column;
+}
+.form-group-compact label {
+    font-size: 11px;
+    font-weight: bold;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+.form-group-compact input, 
+.form-group-compact select {
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 12px;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+.form-group-compact input:focus, 
+.form-group-compact select:focus {
+    border-color: #16a085;
+    box-shadow: 0 0 0 1px rgba(22, 160, 133, 0.2);
+}
+.btn-simpan {
+    height: 30px;
+    background: #16a085;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.btn-simpan:hover { background: #138d75; }
+
+/* ===== KUSTOMISASI TABEL (BISA DI-SCROLL) ===== */
+.table-wrapper {
+    /* Ini adalah kuncinya: Tabel mengambil sisa tinggi layar */
+    flex: 1; 
+    
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    
+    /* Minimal tinggi agar terlihat meskipun layar pendek */
+    min-height: 200px;
+    overflow: hidden; /* Supaya scroll hanya di area dalam (table-scroll-area) */
+}
+
+.table-header-area {
+    padding: 15px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0; /* Header tabel tetap diam */
+}
+.table-header-area h3 {
+    margin: 0;
+    color: #334155;
+    font-size: 16px;
+}
+
+.table-scroll-area {
+    /* Area inilah yang bisa discroll */
+    flex: 1;
+    overflow-y: auto; 
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+th {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: bold;
+    text-align: left;
+    padding: 10px;
+    position: sticky; /* Header kolom tetap diam saat discroll */
+    top: 0;
+    z-index: 10;
+}
+td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+tr:hover { background: #f8fafc; }
+
+/* Badge Status */
+.badge {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: bold;
+    color: white;
+}
+.badge-aktif { background-color: #10b981; }
+.badge-nonaktif { background-color: #94a3b8; }
+
+/* Tombol Aksi Kecil */
+.btn-xs {
+    padding: 4px 8px;
+    font-size: 10px;
+    border-radius: 3px;
+    border: none;
+    cursor: pointer;
+    margin-right: 2px;
+    color: white;
+}
+.btn-edit { background: #f59e0b; }
+.btn-hapus { background: #ef4444; }
+.btn-xs:hover { opacity: 0.8; }
+
+/* Toast Notification */
+#toast {
+    visibility: hidden;
+    min-width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 4px;
+    padding: 12px;
+    position: fixed;
+    z-index: 2000;
+    right: 30px;
+    bottom: 30px;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.5s, bottom 0.5s;
+}
+#toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+#toast.success { background-color: #16a085; }
+#toast.error { background-color: #e74c3c; }
+
+input[type="date"] {
+    font-family: Arial, sans-serif;
+}
+
+</style>
+
+</head>
+
+<body onload="initPage()">
+
+<!-- HEADER -->
+<header>
+  <div>🏷️ PROMO — SmsMart</div>
+  <div>
+    <button onclick="logout()" style="padding:6px 12px;border-radius:6px;border:none;cursor:pointer; background:rgba(255,255,255,0.2); color:white;">
+      Logout
+    </button>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="brand">SmsMart</div>
+  <a href="dashboard.html" class="menu-btn dashboard">Dashboard</a>
+  <a href="produk.html" class="menu-btn barang">Master Barang</a>
+  <a href="laporan.html" class="menu-btn laporan">Laporan</a>
+  <a href="user.html" class="menu-btn user">Pengguna</a>
+  <a href="supplier.html" class="menu-btn supplier">Supplier</a>
+  <a href="member.html" class="menu-btn member">Member</a>
+  <a href="promo.html" class="menu-btn promo active">Promo</a>
+  <a href="cetak_label.html" class="menu-btn cetak-label">Cetak Label</a>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main>
+
+    <!-- BAGIAN 1: FORM INPUT (TIDAK IKUT SCROLL) -->
+    <div class="box form-compact-container">
+        <form id="promoForm" onsubmit="event.preventDefault();simpanPromo();">
+            <div class="form-row-compact">
+                
+                <div class="form-group-compact">
+                    <label>Nama Promo</label>
+                    <input type="text" id="namaPromo" placeholder="Nama Promo" required>
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Tipe</label>
+                    <select id="tipePromo" onchange="toggleTarget()" required>
+                        <option value="ITEM">Produk</option>
+                        <option value="TOTAL">Total Belanja</option>
+                        <option value="CATEGORY">Kategori</option>
+                    </select>
+                </div>
+
+                <div class="form-group-compact" id="groupTarget">
+                    <label id="lblTarget">Barcode</label>
+                    <input type="text" id="targetPromo" placeholder="Scan...">
+                    
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Kode Promo</label>
+                    <input type="text" id="kodePromo" placeholder="KODE10" maxlength="10" style="text-transform:uppercase">
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Diskon</label>
+                    <select id="jnsDiskon" required>
+                        <option value="PERCENT">Persen (%)</option>
+                        <option value="FIXED">Nominal (Rp)</option>
+                        <option value="BUY_GET">Beli X Gratis Y</option>
+                    </select>
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Nilai</label>
+                    <input type="number" id="nilaiDiskon" placeholder="0" required>
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Beli X (untuk Buy X Get Y)</label>
+                    <input type="number" id="buyX" placeholder="0" min="0" value="1">
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Get Y (untuk Buy X Get Y)</label>
+                    <input type="number" id="getY" placeholder="0" min="0" value="1">
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Maks Diskon</label>
+                    <input type="number" id="maksDiskon" placeholder="0" min="0">
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Mulai</label>
+                    <input type="date" id="tglMulai" required>
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Selesai</label>
+                    <input type="date" id="tglSelesai" required>
+                </div>
+
+                <div class="form-group-compact">
+                    <label>Status</label>
+                    <select id="statusPromo">
+                        <option value="AKTIF">Aktif</option>
+                        <option value="NONAKTIF">Nonaktif</option>
+                    </select>
+                </div>
+
+                <div class="form-group-compact" style="grid-column: span 2;">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn-simpan">💾 Simpan Promo</button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- BAGIAN 2: DAFTAR PROMO (YANG BISA DI-SCROLL) -->
+    <div class="table-wrapper">
+        <div class="table-header-area">
+            <h3>Daftar Promo</h3>
+            <div>
+                <button class="btn-xs" style="background:#3b82f6" onclick="loadPromos()">🔄 Refresh</button>
+                <button class="btn-xs" style="background:#10b981" onclick="exportPromo()">📤 Export</button>
+            </div>
+        </div>
+        
+        <div class="table-scroll-area">
+            <table id="tabelPromo">
+                <thead>
+                    <tr>
+                        <th style="width: 15%">Nama Promo</th>
+                        <th style="width: 8%">Kode</th>
+                        <th style="width: 8%">Tipe</th>
+                        <th style="width: 15%">Target / Kondisi</th>
+                        <th style="width: 12%">Diskon</th>
+                        <th style="width: 15%">Periode (Mulai - Selesai)</th>
+                        <th style="width: 8%">Status</th>
+                        <th style="width: 10%">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyPromo">
+                    <!-- Data akan dimuat di sini -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<!-- Toast Container -->
+<div id="toast">Notifikasi</div>
+
+<script>
+/* ===== LOGIC JAVASCRIPT ===== */
+
+let promoDB = [];
+
+function initPage() {
+    loadPromos();
+    const today = new Date().toISOString().split('T')[0];
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 7);
+    document.getElementById('tglMulai').value = today;
+    document.getElementById('tglSelesai').value = tomorrow.toISOString().split('T')[0];
+    
+    // Auto-generate kode promo
+    generateKodePromo();
+}
+
+function generateKodePromo() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let kode = '';
+    for (let i = 0; i < 6; i++) {
+        kode += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    document.getElementById('kodePromo').value = kode;
+}
+
+function showToast(message, type = 'success') {
+    const x = document.getElementById("toast");
+    x.textContent = message;
+    x.className = "show " + type;
+    setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+}
+
+const formatRupiah = (angka) => {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+}
+
+function toggleTarget() {
+    const tipe = document.getElementById('tipePromo').value;
+    const lbl = document.getElementById('lblTarget');
+    const inp = document.getElementById('targetPromo');
+    
+    if (tipe === 'ITEM') {
+        lbl.textContent = "Barcode Produk";
+        inp.placeholder = "899...";
+        inp.type = "text";
+        inp.disabled = false;
+    } else if (tipe === 'TOTAL') {
+        lbl.textContent = "Minimal Belanja (Rp)";
+        inp.placeholder = "50000";
+        inp.type = "number";
+        inp.disabled = false;
+    } else if (tipe === 'CATEGORY') {
+        lbl.textContent = "Kategori";
+        inp.placeholder = "Makanan/Minuman/...";
+        inp.type = "text";
+        inp.disabled = false;
+    }
+}
+
+async function loadPromos() {
+    try {
+        const response = await fetch('/api/promo/list');
+        if (response.ok) {
+            promoDB = await response.json();
+            renderTabel(promoDB);
+        } else {
+            showToast('Gagal memuat data promo', 'error');
+        }
+    } catch (error) {
+        console.error('Error loading promos:', error);
+        showToast('Tidak dapat terhubung ke server', 'error');
+        renderTabel([]);
+    }
+}
+
+const formatDateIndo = (dateString) => {
+    if(!dateString) return "-";
+    const date = new Date(dateString);
+    return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function renderTabel(promos) {
+    const tbody = document.getElementById('tbodyPromo');
+    tbody.innerHTML = '';
+
+    if(promos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:#94a3b8;">Tidak ada data promo</td></tr>`;
+        return;
+    }
+
+    promos.forEach(p => {
+        const tr = document.createElement('tr');
+        
+        let kondisi = '-';
+        if (p.tipe === 'ITEM') {
+            kondisi = `Barcode: <b>${p.target}</b>`;
+        } else if (p.tipe === 'TOTAL') {
+            kondisi = `Min. Belanja: ${formatRupiah(p.min_belanja || p.target)}`;
+        } else if (p.tipe === 'CATEGORY') {
+            kondisi = `Kategori: <b>${p.target}</b>`;
+        }
+
+        let diskonStr = '';
+        if (p.diskon_tipe === 'PERCENT') {
+            diskonStr = `${p.diskon_nilai}%`;
+            if (p.maks_diskon && p.maks_diskon > 0) {
+                diskonStr += ` (max ${formatRupiah(p.maks_diskon)})`;
+            }
+        } else if (p.diskon_tipe === 'FIXED') {
+            diskonStr = formatRupiah(p.diskon_nilai);
+        } else if (p.diskon_tipe === 'BUY_GET') {
+            diskonStr = `Beli ${p.buy_x || 1} Gratis ${p.get_y || 1}`;
+        }
+
+        const periodeStr = `${formatDateIndo(p.tgl_mulai)} <br> <span style="color:#94a3b8;font-size:10px">s/d ${formatDateIndo(p.tgl_selesai)}</span>`;
+
+        const statusClass = p.status === 'AKTIF' ? 'badge-aktif' : 'badge-nonaktif';
+
+        tr.innerHTML = `
+            <td>${p.nama}</td>
+            <td><span style="background:#dbeafe; padding:3px 8px; border-radius:4px; font-weight:bold; color:#1d4ed8">${p.kode || '-'}</span></td>
+            <td><span style="background:#e2e8f0; padding:2px 6px; border-radius:4px; font-size:10px;">${p.tipe}</span></td>
+            <td>${kondisi}</td>
+            <td style="font-weight:bold; color:#16a085;">${diskonStr}</td>
+            <td>${periodeStr}</td>
+            <td><span class="badge ${statusClass}">${p.status}</span></td>
+            <td>
+                <button class="btn-xs ${p.status === 'AKTIF' ? 'btn-hapus' : 'btn-edit'}" onclick="ubahStatus(${p.id}, '${p.status}')">${p.status === 'AKTIF' ? 'Nonaktif' : 'Aktif'}</button>
+                <button class="btn-xs btn-hapus" onclick="hapusPromo(${p.id})">Hapus</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+async function simpanPromo() {
+    const nama = document.getElementById('namaPromo').value;
+    const tipe = document.getElementById('tipePromo').value;
+    const target = document.getElementById('targetPromo').value;
+    const kode = document.getElementById('kodePromo').value.toUpperCase();
+    const jns = document.getElementById('jnsDiskon').value;
+    const nilai = parseFloat(document.getElementById('nilaiDiskon').value);
+    const buyX = parseInt(document.getElementById('buyX').value) || 1;
+    const getY = parseInt(document.getElementById('getY').value) || 1;
+    const maksDiskon = parseFloat(document.getElementById('maksDiskon').value) || 0;
+    const mulai = document.getElementById('tglMulai').value;
+    const selesai = document.getElementById('tglSelesai').value;
+    const status = document.getElementById('statusPromo').value;
+
+    if (new Date(mulai) > new Date(selesai)) {
+        showToast("Tanggal mulai tidak boleh lebih besar dari tanggal selesai!", "error");
+        return;
+    }
+
+    if (tipe !== 'ITEM' && tipe !== 'TOTAL' && tipe !== 'CATEGORY') {
+        showToast('Tipe promo tidak valid', 'error');
+        return;
+    }
+
+    if (!kode || kode.length < 3) {
+        showToast('Kode promo minimal 3 karakter', 'error');
+        return;
+    }
+
+    const payload = {
+        nama: nama,
+        tipe: tipe,
+        target: target,
+        kode: kode,
+        diskon_tipe: jns,
+        diskon_nilai: nilai,
+        buy_x: jns === 'BUY_GET' ? buyX : null,
+        get_y: jns === 'BUY_GET' ? getY : null,
+        maks_diskon: maksDiskon,
+        tgl_mulai: mulai,
+        tgl_selesai: selesai,
+        status: status
+    };
+
+    if (tipe === 'TOTAL') {
+        payload.min_belanja = parseFloat(target) || 0;
+    }
+
+    try {
+        const response = await fetch('/api/promo/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Gagal menyimpan promo');
+        }
+
+        showToast('Promo berhasil disimpan!');
+        
+        // Reset form
+        document.getElementById('promoForm').reset();
+        const today = new Date().toISOString().split('T')[0];
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 7);
+        document.getElementById('tglMulai').value = today;
+        document.getElementById('tglSelesai').value = tomorrow.toISOString().split('T')[0];
+        document.getElementById('statusPromo').value = 'AKTIF';
+        generateKodePromo();
+        
+        toggleTarget();
+        loadPromos();
+        
+    } catch (error) {
+        console.error('Error saving promo:', error);
+        showToast(error.message, 'error');
+    }
+}
+
+async function hapusPromo(id) {
+    if (!confirm('Yakin ingin menghapus promo ini?')) return;
+    
+    try {
+        const response = await fetch('/api/promo/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: id })
+        });
+
+        if (!response.ok) throw new Error('Gagal menghapus promo');
+
+        showToast("Promo dihapus");
+        loadPromos();
+    } catch (error) {
+        console.error('Error deleting promo:', error);
+        showToast('Gagal menghapus promo', 'error');
+    }
+}
+
+async function ubahStatus(id, currentStatus) {
+    const newStatus = currentStatus === 'AKTIF' ? 'NONAKTIF' : 'AKTIF';
+    
+    try {
+        const response = await fetch('/api/promo/update-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: id, status: newStatus })
+        });
+
+        if (!response.ok) throw new Error('Gagal mengubah status');
+
+        showToast(`Status promo diubah menjadi ${newStatus}`);
+        loadPromos();
+    } catch (error) {
+        console.error('Error updating status:', error);
+        showToast('Gagal mengubah status', 'error');
+    }
+}
+
+function exportPromo() {
+    if (promoDB.length === 0) {
+        showToast('Tidak ada data untuk diexport', 'error');
+        return;
+    }
+    
+    const csv = [
+        ['Nama Promo', 'Kode', 'Tipe', 'Target', 'Diskon Tipe', 'Diskon Nilai', 'Min Belanja', 'Maks Diskon', 'Mulai', 'Selesai', 'Status'],
+        ...promoDB.map(p => [
+            p.nama,
+            p.kode || '',
+            p.tipe,
+            p.target || '',
+            p.diskon_tipe,
+            p.diskon_nilai,
+            p.min_belanja || 0,
+            p.maks_diskon || 0,
+            p.tgl_mulai,
+            p.tgl_selesai,
+            p.status
+        ])
+    ].map(row => row.join(',')).join('\n');
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `promo_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+    
+    showToast('Data promo berhasil diexport');
+}
+
+function logout() {
+    if(confirm("Keluar dari aplikasi?")) {
+        window.location.href = "login.html";
+    }
+}
+</script>
+
+</body>
+</html>

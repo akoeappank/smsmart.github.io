@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Supplier — SmsMart</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f6f8;overflow:hidden}
+header{
+  position:fixed;top:0;left:0;right:0;height:60px;
+  background:#16a085;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;z-index:1000
+}
+aside{
+  position:fixed;top:60px;left:0;bottom:0;width:240px;
+  background:#f1f5f9;padding:15px 10px
+}
+.brand{text-align:center;font-size:20px;font-weight:bold;color:#6b21a8;margin-bottom:15px}
+.menu-btn{
+  display:block;margin:8px 0;padding:12px;border-radius:8px;
+  color:#fff;text-decoration:none;font-weight:bold;text-align:center
+}
+.dashboard{background:#16a34a}
+.barang{background:#f59e0b}
+.laporan{background:#9333ea}
+.user{background:#92400e}
+.supplier{background:#06b6d4}
+.member{background:#db2777}
+.promo{background:#e74c3c}
+.cetak-label{background:#011fff}
+main{
+  margin-left:240px;padding:20px;padding-top:80px;
+  height:100vh;overflow-y:auto;
+  font-size:13px; /* UKURAN FONT DIKECILKAN DARI DEFAULT (16px) */
+}
+.box{background:#fff;padding:15px;border-radius:10px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px} /* TABEL LEBIH KECIL */
+th,td{border:1px solid #ddd;padding:6px 8px;text-align:left} /* PADDING DIKURANGI */
+th{background:#f3f4f6;cursor:pointer}
+th.sort-asc::after{content:" ▲"}
+th.sort-desc::after{content:" ▼"}
+input,select{
+  margin:5px 5px 5px 0;padding:6px;
+  font-size:13px; /* INPUT FORM LEBIH KECIL */
+}
+button{
+  padding:5px 10px; /* BUTTON LEBIH KECIL */
+  font-size:13px;
+}
+.controls{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.pagination{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13px}
+.import-section{margin:10px 0;padding:10px;background:#f8f9fa;border-radius:5px}
+.import-section h3{font-size:14px;margin:0 0 10px 0}
+</style>
+
+<script src="../assets/js/auth.js"></script>
+<!-- SheetJS -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+
+<body onload="requireAdmin();loadSupplier()">
+
+<header>
+  <div>🚚 SUPPLIER — SmsMart</div>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<aside>
+  <div class="brand">SmsMart</div>
+  <a href="dashboard.html" class="menu-btn dashboard">Dashboard</a>
+  <a href="produk.html" class="menu-btn barang">Master Barang</a>
+  <a href="laporan.html" class="menu-btn laporan active">Laporan</a>
+  <a href="user.html" class="menu-btn user">Pengguna</a>
+  <a href="supplier.html" class="menu-btn supplier">Supplier</a>
+  <a href="member.html" class="menu-btn member">Member</a>
+  <a href="promo.html" class="menu-btn promo">Promo</a>
+  <a href="cetak_label.html" class="menu-btn cetak-label">Cetak Label</a>
+</aside>
+
+<main>
+<div class="box">
+  <h2 style="font-size:18px; margin-bottom:15px;">Manajemen Supplier</h2> <!-- JUDUL DIKECILKAN -->
+
+  <!-- FORM -->
+  <input type="hidden" id="editId">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
+    <input id="nama" placeholder="Nama Supplier" style="flex:1;min-width:200px">
+    <input id="alamat" placeholder="Alamat" style="flex:2;min-width:250px">
+    <input id="telp" placeholder="No. Telepon" style="flex:1;min-width:150px">
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
+    <input id="sales" placeholder="Nama Sales" style="flex:1">
+    <input id="jenis" placeholder="Jenis Barang" style="flex:1">
+    <button onclick="saveSupplier()" style="background:#06b6d4;color:white;border:none">Simpan</button>
+    <button onclick="resetForm()" style="background:#6c757d;color:white;border:none">Batal</button>
+  </div>
+
+  <!-- IMPORT SECTION -->
+  <div class="import-section">
+    <h3>📥 Import Data Supplier</h3>
+    <div style="display:flex;gap:10px;align-items:center">
+      <input type="file" id="importFile" accept=".xlsx,.csv" style="flex:1">
+      <button onclick="importExcel()" style="background:#28a745;color:white">Import Excel</button>
+      <button onclick="downloadTemplate()" style="background:#17a2b8;color:white">Download Template</button>
+    </div>
+    <p style="font-size:11px;color:#666;margin-top:5px;">
+      Format Excel: kolom "nama", "alamat", "telp", "sales" (opsional), "jenis" (opsional)
+    </p>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <input id="searchInput" placeholder="Cari (nama / sales / jenis / telp)" oninput="applyFilter()" style="flex:1;min-width:250px">
+    <label style="font-size:13px;">Limit: <!-- LABEL LEBIH KECIL -->
+      <select id="limitSelect" onchange="changeLimit()">
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="20">20</option>
+        <option value="50">50</option>
+      </select>
+    </label>
+
+    <button onclick="exportExcel()" style="background:#28a745;color:white">Export Excel</button>
+    <button onclick="printSupplier()" style="background:#17a2b8;color:white">Print</button>
+  </div>
+
+  <!-- TABEL -->
+  <table>
+    <thead>
+      <tr>
+        <th onclick="sortBy('nama')">Nama</th>
+        <th onclick="sortBy('alamat')">Alamat</th>
+        <th onclick="sortBy('telp')">Telp</th>
+        <th onclick="sortBy('sales')">Sales</th>
+        <th onclick="sortBy('jenis')">Jenis</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="supplierTable"></tbody>
+  </table>
+
+  <!-- PAGINATION -->
+  <div class="pagination">
+    <button onclick="prevPage()" style="background:#06b6d4;color:white">Prev</button>
+    <span id="pageInfo">Page 1</span>
+    <button onclick="nextPage()" style="background:#06b6d4;color:white">Next</button>
+    <span style="margin-left:auto">Total: <span id="totalCount">0</span> supplier</span>
+  </div>
+</div>
+</main>
+
+<script>
+let suppliers = [];
+let filtered = [];
+let page = 1;
+let limit = 10;
+let sortKey = "";
+let sortDir = "asc";
+
+// DOM Elements
+const editId = document.getElementById("editId");
+const namaInput = document.getElementById("nama");
+const alamatInput = document.getElementById("alamat");
+const telpInput = document.getElementById("telp");
+const salesInput = document.getElementById("sales");
+const jenisInput = document.getElementById("jenis");
+const searchInput = document.getElementById("searchInput");
+const limitSelect = document.getElementById("limitSelect");
+const pageInfo = document.getElementById("pageInfo");
+const totalCount = document.getElementById("totalCount");
+const importFile = document.getElementById("importFile");
+
+// Fungsi untuk memuat data supplier
+async function loadSupplier() {
+  try {
+    const res = await fetch("/api/supplier/list");
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
+    }
+    suppliers = await res.json();
+    applyFilter();
+    console.log(`✅ Data supplier dimuat: ${suppliers.length} supplier`);
+  } catch (error) {
+    console.error("❌ Gagal memuat supplier:", error);
+    alert("Gagal memuat data supplier");
+  }
+}
+
+// Fungsi untuk memfilter data
+function applyFilter() {
+  const q = searchInput.value.toLowerCase();
+  filtered = suppliers.filter(s =>
+    (s.nama && s.nama.toLowerCase().includes(q)) ||
+    (s.sales && s.sales.toLowerCase().includes(q)) ||
+    (s.jenis && s.jenis.toLowerCase().includes(q)) ||
+    (s.telp && s.telp.includes(q))
+  );
+  
+  // Reset ke halaman pertama
+  page = 1;
+  
+  // Terapkan sorting
+  applySort();
+  
+  // Update total count
+  totalCount.textContent = filtered.length;
+}
+
+// Fungsi untuk sorting
+function applySort() {
+  if (sortKey) {
+    filtered.sort((a, b) => {
+      const valA = (a[sortKey] || "").toString().toLowerCase();
+      const valB = (b[sortKey] || "").toString().toLowerCase();
+      
+      if (sortDir === "asc") {
+        return valA.localeCompare(valB);
+      } else {
+        return valB.localeCompare(valA);
+      }
+    });
+  }
+  
+  renderPage();
+  updateSortIcons();
+}
+
+// Fungsi untuk mengatur sorting berdasarkan kolom
+function sortBy(key) {
+  if (sortKey === key) {
+    sortDir = sortDir === "asc" ? "desc" : "asc";
+  } else {
+    sortKey = key;
+    sortDir = "asc";
+  }
+  applySort();
+}
+
+// Fungsi untuk merender halaman
+function renderPage() {
+  const start = (page - 1) * limit;
+  const end = start + limit;
+  const pageData = filtered.slice(start, end);
+  
+  let html = "";
+  
+  if (pageData.length === 0) {
+    html = `<tr><td colspan="6" style="text-align:center;color:#999;padding:20px">Tidak ada data supplier</td></tr>`;
+  } else {
+    html = pageData.map(s => `
+      <tr>
+        <td><strong>${escapeHtml(s.nama || '')}</strong></td>
+        <td>${escapeHtml(s.alamat || '')}</td>
+        <td>${escapeHtml(s.telp || '')}</td>
+        <td>${escapeHtml(s.sales || '-')}</td>
+        <td>${escapeHtml(s.jenis || '-')}</td>
+        <td style="white-space:nowrap">
+          <button onclick='editSupplier(${JSON.stringify(s)})' style="background:#ffc107;color:#000;margin-right:5px">Edit</button>
+          <button onclick="deleteSupplier(${s.id})" style="background:#dc3545;color:white">Hapus</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+  
+  supplierTable.innerHTML = html;
+  
+  const totalPages = Math.max(1, Math.ceil(filtered.length / limit));
+  pageInfo.textContent = `Halaman ${page} dari ${totalPages}`;
+}
+
+// Fungsi untuk update icon sorting
+function updateSortIcons() {
+  // Hapus semua class sorting
+  document.querySelectorAll("th").forEach(th => {
+    th.classList.remove("sort-asc", "sort-desc");
+  });
+  
+  // Tambah class sorting ke header yang aktif
+  const headers = document.querySelectorAll("th");
+  const headerIndex = ["nama", "alamat", "telp", "sales", "jenis"].indexOf(sortKey);
+  
+  if (headerIndex >= 0 && headers[headerIndex]) {
+    headers[headerIndex].classList.add(sortDir === "asc" ? "sort-asc" : "sort-desc");
+  }
+}
+
+// Fungsi untuk navigasi halaman
+function nextPage() {
+  const totalPages = Math.ceil(filtered.length / limit);
+  if (page < totalPages) {
+    page++;
+    renderPage();
+  }
+}
+
+function prevPage() {
+  if (page > 1) {
+    page--;
+    renderPage();
+  }
+}
+
+function changeLimit() {
+  limit = parseInt(limitSelect.value);
+  page = 1;
+  renderPage();
+}
+
+// Fungsi untuk menyimpan supplier
+async function saveSupplier() {
+  const id = editId.value;
+  const nama = namaInput.value.trim();
+  const alamat = alamatInput.value.trim();
+  const telp = telpInput.value.trim();
+  const sales = salesInput.value.trim();
+  const jenis = jenisInput.value.trim();
+  
+  // Validasi
+  if (!nama) {
+    alert("Nama supplier harus diisi");
+    return;
+  }
+  
+  if (!alamat) {
+    alert("Alamat supplier harus diisi");
+    return;
+  }
+  
+  if (!telp) {
+    alert("Nomor telepon supplier harus diisi");
+    return;
+  }
+  
+  try {
+    const response = await fetch("/api/supplier/add", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        id: id || null,
+        nama: nama,
+        alamat: alamat,
+        telp: telp,
+        sales: sales,
+        jenis: jenis
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(result.error || "Gagal menyimpan supplier");
+    }
+    
+    alert(result.message || "Supplier berhasil disimpan");
+    resetForm();
+    loadSupplier();
+    
+  } catch (error) {
+    console.error("❌ Gagal menyimpan supplier:", error);
+    alert("Gagal menyimpan supplier: " + error.message);
+  }
+}
+
+// Fungsi untuk edit supplier
+function editSupplier(s) {
+  editId.value = s.id;
+  namaInput.value = s.nama || "";
+  alamatInput.value = s.alamat || "";
+  telpInput.value = s.telp || "";
+  salesInput.value = s.sales || "";
+  jenisInput.value = s.jenis || "";
+  
+  // Scroll ke form
+  window.scrollTo(0, 0);
+}
+
+// Fungsi untuk menghapus supplier
+async function deleteSupplier(id) {
+  if (!confirm("Apakah Anda yakin ingin menghapus supplier ini?")) {
+    return;
+  }
+  
+  try {
+    const response = await fetch("/api/supplier/delete", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ id: id })
+    });
+    
+    const result = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(result.error || "Gagal menghapus supplier");
+    }
+    
+    alert(result.message || "Supplier berhasil dihapus");
+    loadSupplier();
+    
+  } catch (error) {
+    console.error("❌ Gagal menghapus supplier:", error);
+    alert("Gagal menghapus supplier: " + error.message);
+  }
+}
+
+// Fungsi untuk reset form
+function resetForm() {
+  editId.value = "";
+  namaInput.value = "";
+  alamatInput.value = "";
+  telpInput.value = "";
+  salesInput.value = "";
+  jenisInput.value = "";
+}
+
+// Fungsi untuk export ke Excel
+function exportExcel() {
+  if (suppliers.length === 0) {
+    alert("Tidak ada data supplier untuk diexport");
+    return;
+  }
+  
+  // Siapkan data untuk export
+  const exportData = suppliers.map(s => ({
+    "Nama Supplier": s.nama,
+    "Alamat": s.alamat,
+    "Telepon": s.telp,
+    "Sales": s.sales || "",
+    "Jenis Barang": s.jenis || "",
+    "Dibuat Oleh": s.created_by || "",
+    "Tanggal Dibuat": s.created_at ? new Date(s.created_at).toLocaleDateString('id-ID') : ""
+  }));
+  
+  // Buat worksheet
+  const ws = XLSX.utils.json_to_sheet(exportData);
+  
+  // Atur lebar kolom
+  const wscols = [
+    { wch: 25 }, // Nama Supplier
+    { wch: 40 }, // Alamat
+    { wch: 15 }, // Telepon
+    { wch: 20 }, // Sales
+    { wch: 20 }, // Jenis Barang
+    { wch: 15 }, // Dibuat Oleh
+    { wch: 15 }  // Tanggal Dibuat
+  ];
+  ws['!cols'] = wscols;
+  
+  // Buat workbook
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Supplier");
+  
+  // Simpan file
+  const fileName = `supplier_${new Date().toISOString().split('T')[0]}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+  
+  console.log(`✅ Data diexport ke ${fileName}`);
+}
+
+// Fungsi untuk import dari Excel
+async function importExcel() {
+  const file = importFile.files[0];
+  
+  if (!file) {
+    alert("Silakan pilih file Excel terlebih dahulu");
+    return;
+  }
+  
+  if (!confirm("Apakah Anda yakin ingin mengimport data supplier dari file ini?")) {
+    return;
+  }
+  
+  try {
+    const reader = new FileReader();
+    
+    reader.onload = async function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        
+        // Ambil data dari sheet pertama
+        const firstSheet = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheet];
+        
+        // Konversi ke JSON
+        const rows = XLSX.utils.sheet_to_json(worksheet);
+        
+        if (rows.length === 0) {
+          alert("File Excel tidak berisi data");
+          return;
+        }
+        
+        console.log(`📥 Data yang akan diimport: ${rows.length} baris`);
+        
+        // Kirim data ke server
+        const response = await fetch("/api/supplier/import", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(rows)
+        });
+        
+        const result = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(result.error || "Gagal mengimport data");
+        }
+        
+        alert(`Import berhasil!\n${result.message}`);
+        console.log(`✅ Import selesai: ${result.imported} baru, ${result.updated} diperbarui`);
+        
+        // Reset file input
+        importFile.value = "";
+        
+        // Refresh data
+        loadSupplier();
+        
+      } catch (error) {
+        console.error("❌ Error processing import:", error);
+        alert("Error processing import: " + error.message);
+      }
+    };
+    
+    reader.onerror = function() {
+      alert("Gagal membaca file");
+    };
+    
+    reader.readAsArrayBuffer(file);
+    
+  } catch (error) {
+    console.error("❌ Gagal mengimport:", error);
+    alert("Gagal mengimport data: " + error.message);
+  }
+}
+
+// Fungsi untuk download template Excel
+function downloadTemplate() {
+  const templateData = [
+    {
+      "nama": "PT. Supplier Contoh",
+      "alamat": "Jl. Contoh No. 123, Jakarta",
+      "telp": "081234567890",
+      "sales": "Budi Santoso",
+      "jenis": "Makanan & Minuman"
+    },
+    {
+      "nama": "CV. Distributor Baru",
+      "alamat": "Jl. Baru No. 456, Bandung",
+      "telp": "082345678901",
+      "sales": "Siti Aminah",
+      "jenis": "ATK"
+    }
+  ];
+  
+  const ws = XLSX.utils.json_to_sheet(templateData);
+  
+  // Atur lebar kolom
+  const wscols = [
+    { wch: 25 }, // nama
+    { wch: 40 }, // alamat
+    { wch: 15 }, // telp
+    { wch: 20 }, // sales
+    { wch: 20 }  // jenis
+  ];
+  ws['!cols'] = wscols;
+  
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Template Supplier");
+  
+  XLSX.writeFile(wb, "template_supplier.xlsx");
+  
+  console.log("✅ Template berhasil didownload");
+}
+
+// Fungsi untuk print supplier
+function printSupplier() {
+  if (filtered.length === 0) {
+    alert("Tidak ada data supplier untuk dicetak");
+    return;
+  }
+  
+  const printWindow = window.open('', '_blank');
+  
+  let html = `
+    <html>
+    <head>
+      <title>Daftar Supplier</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { text-align: center; color: #06b6d4; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .header-info { margin-bottom: 20px; }
+        .date { text-align: right; }
+      </style>
+    </head>
+    <body>
+      <h1>DAFTAR SUPPLIER</h1>
+      <div class="header-info">
+        <div>Total Supplier: ${filtered.length}</div>
+        <div class="date">Tanggal: ${new Date().toLocaleDateString('id-ID')}</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Supplier</th>
+            <th>Alamat</th>
+            <th>Telepon</th>
+            <th>Sales</th>
+            <th>Jenis Barang</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+  
+  filtered.forEach((supplier, index) => {
+    html += `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHtml(supplier.nama || '')}</td>
+        <td>${escapeHtml(supplier.alamat || '')}</td>
+        <td>${escapeHtml(supplier.telp || '')}</td>
+        <td>${escapeHtml(supplier.sales || '-')}</td>
+        <td>${escapeHtml(supplier.jenis || '-')}</td>
+      </tr>
+    `;
+  });
+  
+  html += `
+        </tbody>
+      </table>
+      <div style="margin-top: 30px; text-align: right;">
+        <div style="margin-top: 50px;">
+          <div>_________________________</div>
+          <div>Admin</div>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+  
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.print();
+}
+
+// Helper function untuk escape HTML
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// Inisialisasi saat halaman dimuat
+window.onload = function() {
+  loadSupplier();
+  
+  // Tambahkan event listener untuk Enter key pada form
+  const inputs = [namaInput, alamatInput, telpInput, salesInput, jenisInput];
+  inputs.forEach(input => {
+    input.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        saveSupplier();
+      }
+    });
+  });
+};
+</script>
+
+</body>
+</html>

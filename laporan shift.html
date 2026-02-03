@@ -1,0 +1,43 @@
+<!-- admin/laporan-shift.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Shift Kasir</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<h2>Laporan Shift Kasir</h2>
+<table border="1" cellpadding="6">
+<thead>
+<tr>
+<th>Shift ID</th>
+<th>Kasir</th>
+<th>Mulai</th>
+<th>Tutup</th>
+<th>Status</th>
+<th>Selisih</th>
+</tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+<script>
+fetch("/api/shift/list")
+.then(r=>r.json())
+.then(d=>{
+  list.innerHTML="";
+  d.forEach(s=>{
+    list.innerHTML+=`
+      <tr>
+        <td>${s.shiftId}</td>
+        <td>${s.kasir}</td>
+        <td>${s.mulai}</td>
+        <td>${s.tutup||"-"}</td>
+        <td>${s.status}</td>
+        <td>${s.summary?s.summary.selisih:"-"}</td>
+      </tr>`;
+  });
+});
+</script>
+</body>
+</html>

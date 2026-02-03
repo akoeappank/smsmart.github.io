@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Member — SmsMart</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f6f8}
+
+/* --- HEADER & SIDEBAR --- */
+header{
+  position:fixed;top:0;left:0;right:0;height:60px;
+  background:#16a085;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;z-index:1000
+}
+aside{
+  position:fixed;top:60px;left:0;bottom:0;width:240px;
+  background:#f1f5f9;padding:15px 10px
+}
+.brand{text-align:center;font-size:20px;font-weight:bold;color:#6b21a8;margin-bottom:15px}
+.menu-btn{
+  display:block;margin:8px 0;padding:12px;border-radius:8px;
+  color:#fff;text-decoration:none;font-weight:bold;text-align:center
+}
+.dashboard{background:#16a34a}
+.barang{background:#f59e0b}
+.laporan{background:#9333ea}
+.user{background:#92400e}
+.supplier{background:#06b6d4}
+.member{background:#db2777}
+.promo{background:#e74c3c}
+.cetak-label{background:#011fff}
+
+/* --- MAIN AREA --- */
+main{
+  margin-left:240px;
+  padding:5px 10px;
+  padding-top:65px;
+  font-size:12px;
+  height:calc(100vh - 65px);
+  overflow:hidden;
+}
+
+.box-container{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  gap:2px;
+}
+.box{
+  background:#fff;
+  padding:5px;
+  border-radius:4px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.05);
+}
+
+/* --- FORM BOX --- */
+.box.form-box{
+  flex-shrink:0;
+  height:auto;
+  padding:2px 5px;
+}
+
+/* --- DATA BOX --- */
+.box.data-box{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:4px 5px;
+}
+
+/* --- TABEL --- */
+.table-container{
+  flex:1;
+  min-height: 0;
+  overflow-y:auto;
+  border:1px solid #e2e8f0;
+  border-radius:4px;
+  margin-top:2px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  min-width:800px;
+}
+th,td{
+  border-bottom:1px solid #e2e8f0;
+  padding:5px 8px;
+  text-align:left;
+  vertical-align:middle;
+}
+th{
+  background:#f8fafc;
+  position:sticky;
+  top:0;
+  z-index:10;
+  font-weight:bold;
+  color:#475569;
+  font-size:11px;
+  padding:5px 8px;
+}
+td{
+  background:#fff;
+}
+tbody tr:hover{
+  background:#f8fafc;
+}
+tbody tr:nth-child(even){
+  background:#fafafa;
+}
+
+/* --- FORM ELEMENTS --- */
+input,select,textarea{
+  margin:1px 0;
+  padding:2px 5px;
+  font-size:12px;
+  border:1px solid #ccc;
+  border-radius:2px;
+  background:#fff;
+  width:100%;
+  box-sizing:border-box;
+  height:24px;
+}
+textarea{
+  height:45px;
+  resize:vertical;
+}
+button{
+  padding:3px 8px;
+  font-size:10px;
+  background:#db2777;
+  color:white;
+  border:none;
+  border-radius:2px;
+  cursor:pointer;
+  transition:background 0.2s;
+  font-weight:bold;
+  height:24px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+button:hover{background:#be185d}
+button.secondary{
+  background:#64748b;
+}
+button.secondary:hover{
+  background:#475569;
+}
+button.small{
+  padding:2px 5px;
+  font-size:9px;
+  height:22px;
+}
+.controls{
+  display:flex;
+  gap:4px;
+  align-items:center;
+  margin:2px 0;
+  flex-wrap:wrap;
+  padding-bottom:4px;
+  border-bottom:1px solid #e2e8f0;
+}
+.pagination{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  margin-top:6px;
+  font-size:10px;
+  padding-top:6px;
+  border-top:1px solid #e2e8f0;
+  flex-shrink:0;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:90px 1fr 130px 90px;
+  gap:3px;
+  align-items:start;
+}
+.form-group{
+  display:flex;
+  flex-direction:column;
+}
+.form-group label{
+  font-weight:bold;
+  font-size:9px;
+  color:#475569;
+  margin-bottom:1px;
+}
+.form-group-alamat{
+  grid-column:1 / span 2;
+}
+.form-group-actions{
+  grid-column:4;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  margin-top:15px;
+}
+.search-container{
+  flex:1;
+  max-width:300px;
+  position:relative;
+}
+.search-container input{
+  padding-left:26px;
+  font-size:12px;
+  height:26px;
+}
+.search-container::before{
+  content:"🔍";
+  position:absolute;
+  left:6px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#94a3b8;
+  font-size:12px;
+  z-index:2;
+}
+.aksi-btn{
+  display:flex;
+  gap:2px;
+}
+
+/* --- BADGES --- */
+.status-active{
+  display:inline-block;
+  background:#dcfce7;
+  color:#ff02cc;
+  padding:2px 5px;
+  border-radius:8px;
+  font-weight:bold;
+  font-size:9px;
+}
+.poin-badge{
+  display:inline-block;
+  background:#fef3c7;
+  color:#92400e;
+  padding:3px 6px;
+  border-radius:10px;
+  font-weight:bold;
+  font-size:9px;
+  min-width:50px;
+  text-align:center;
+}
+.nama-member{
+  font-weight:bold;
+  font-size:11px;
+  color:#1e293b;
+}
+.alamat-member{
+  font-size:10px;
+  color:#64748b;
+  line-height:1.1;
+  max-width:240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.table-container::-webkit-scrollbar {
+  width:6px;
+}
+.table-container::-webkit-scrollbar-track {
+  background:#f1f5f9;
+}
+.table-container::-webkit-scrollbar-thumb {
+  background:#cbd5e1;
+  border-radius:4px;
+}
+.compact-form{
+  background:#f8fafc;
+  padding:4px;
+  border-radius:3px;
+  border:1px solid #e2e8f0;
+}
+.form-title{
+  font-size:11px;
+  color:#db2777;
+  margin:0 0 3px 0;
+  font-weight:bold;
+}
+</style>
+
+<script src="../assets/js/auth.js"></script>
+<!-- SheetJS -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+
+<body onload="initPage()">
+
+<header>
+  <div>🧑 MEMBER — SmsMart</div>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<aside>
+  <div class="brand">SmsMart</div>
+  <a href="dashboard.html" class="menu-btn dashboard">Dashboard</a>
+  <a href="produk.html" class="menu-btn barang">Master Barang</a>
+  <a href="laporan.html" class="menu-btn laporan">Laporan</a>
+  <a href="user.html" class="menu-btn user">Pengguna</a>
+  <a href="supplier.html" class="menu-btn supplier">Supplier</a>
+  <a href="member.html" class="menu-btn member">Member</a>
+  <a href="promo.html" class="menu-btn promo">Promo</a>
+  <a href="cetak_label.html" class="menu-btn cetak-label">Cetak Label</a>
+
+</aside>
+
+<main>
+<div class="box-container">
+  <!-- FORM SANGAT RAPAT -->
+  <div class="box form-box">
+    <h3 class="form-title">Input Member</h3>
+    
+    <div class="compact-form">
+      <input type="hidden" id="editId">
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Kode Member</label>
+          <input id="kode_member" placeholder="26082025..." style="font-weight:bold;">
+        </div>
+        
+        <div class="form-group">
+          <label>Nama Member</label>
+          <input id="nama" placeholder="Nama lengkap">
+        </div>
+        
+        <div class="form-group">
+          <label>Telepon</label>
+          <input id="telp" placeholder="0812...">
+        </div>
+        
+        <div class="form-group-actions">
+          <button onclick="saveMember()">💾 Simpan</button>
+          <button onclick="resetForm()" class="secondary">🔄 Reset</button>
+        </div>
+        
+        <div class="form-group-alamat">
+          <label>Alamat</label>
+          <textarea id="alamat" placeholder="Alamat"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>Status</label>
+          <select id="status">
+            <option value="active">Aktif</option>
+            <option value="inactive">Non-Aktif</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL DATA (LUAS) -->
+  <div class="box data-box">
+    <!-- CONTROLS -->
+    <div class="controls">
+      <div class="search-container">
+        <input id="searchInput" placeholder="Cari kode/nama..." oninput="applyFilter()">
+      </div>
+      
+      <label style="font-size:9px; white-space:nowrap; color:#64748b;">
+        Tampil:
+        <select id="limitSelect" onchange="changeLimit()" style="width:50px; height:24px; padding:0;">
+          <option value="50">50</option>
+          <option value="100" selected>100</option>
+          <option value="200">200</option>
+        </select>
+      </label>
+
+      <button onclick="exportExcel()" style="height:24px; font-size:9px;">📊 Export</button>
+      <button onclick="document.getElementById('importFile').click()" style="height:24px; font-size:9px;">📥 Import</button>
+      <input type="file" id="importFile" accept=".xlsx" onchange="importExcel(event)" style="display:none;">
+      
+      <button onclick="refreshData()" class="secondary" style="height:24px; font-size:9px;">⟳ Refresh</button>
+      
+      <div style="margin-left:auto; font-size:9px; color:#64748b;">
+        Total: <span id="totalMember" style="font-weight:bold; color:#db2777;">0</span>
+      </div>
+    </div>
+
+    <!-- TABEL MEMBER -->
+    <div class="table-container" id="tableContainer">
+      <table id="memberTable">
+        <thead>
+          <tr>
+            <th width="90" onclick="sortBy('kode_member')">Kode Member</th>
+            <th onclick="sortBy('nama')">Nama Member</th>
+            <th width="120" onclick="sortBy('telp')">Telepon</th>
+            <th width="200" onclick="sortBy('alamat')">Alamat</th>
+            <th width="80" onclick="sortBy('total_poin')">Poin</th>
+            <th width="70" onclick="sortBy('status')">Status</th>
+            <th width="100">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="memberTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination">
+      <button onclick="prevPage()" id="prevBtn" style="height:24px; font-size:9px;">« Prev</button>
+      <span id="pageInfo" style="font-size:9px;">Halaman 1/1</span>
+      <button onclick="nextPage()" id="nextBtn" style="height:24px; font-size:9px;">Next »</button>
+    </div>
+  </div>
+</div>
+</main>
+
+<script>
+// ===== GLOBAL VARIABLES =====
+let member = [];
+let filtered = [];
+let page = 1;
+let limit = 100;
+let sortKey = "kode_member";
+let sortDir = "asc";
+
+// ===== ELEMENTS =====
+const editId = document.getElementById("editId");
+const kodeInput = document.getElementById("kode_member");
+const namaInput = document.getElementById("nama");
+const telpInput = document.getElementById("telp");
+const alamatInput = document.getElementById("alamat");
+const statusSelect = document.getElementById("status");
+const searchInput = document.getElementById("searchInput");
+const limitSelect = document.getElementById("limitSelect");
+const pageInfo = document.getElementById("pageInfo");
+const memberTableBody = document.getElementById("memberTableBody");
+const totalMemberSpan = document.getElementById("totalMember");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const tableContainer = document.getElementById("tableContainer");
+
+// ===== UTILITY FUNCTIONS =====
+function showNotification(message, type = 'info') {
+    const div = document.createElement('div');
+    div.textContent = message;
+    div.style.cssText = `position:fixed; top:20px; right:20px; padding:10px 15px; background:${type==='success'?'#2ecc71':type==='error'?'#e74c3c':'#3498db'}; color:#fff; border-radius:4px; z-index:3000; font-size:11px; box-shadow:0 2px 10px rgba(0,0,0,0.2);`;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 3000);
+}
+
+function showLoading(show = true) {
+    const l = document.getElementById('loadingSpinner');
+    if (show) {
+        if (!l) {
+            const el = document.createElement('div');
+            el.id = 'loadingSpinner';
+            el.innerHTML = '⏳...';
+            el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.7);color:white;padding:10px 20px;border-radius:6px;z-index:2000; font-size:12px;';
+            document.body.appendChild(el);
+        }
+    } else { if(l) l.remove(); }
+}
+
+// ===== INITIALIZATION =====
+async function initPage() {
+    try{ if(typeof requireAdmin === 'function') requireAdmin(); }catch(e){}
+    namaInput.focus();
+    loadMember();
+}
+
+// ===== LOAD DATA FROM SERVER =====
+async function loadMember() {
+    showLoading(true);
+    try {
+        const response = await fetch('/api/member/list');
+        if (!response.ok) throw new Error('Gagal mengambil data member');
+        member = await response.json();
+        applyFilter();
+        updateStats();
+        updatePaginationButtons();
+    } catch (error) {
+        console.error("Error loading member:", error);
+        showNotification("Gagal memuat data member", "error");
+        member = [];
+        applyFilter();
+    } finally {
+        showLoading(false);
+    }
+}
+
+// ===== CRUD OPERATIONS =====
+async function saveMember() {
+    const id = editId.value;
+    const kode_member = kodeInput.value.trim();
+    const nama = namaInput.value.trim();
+    const telp = telpInput.value.trim();
+    const alamat = alamatInput.value.trim();
+    const status = statusSelect.value;
+    
+    if (!kode_member) {
+        showNotification("Kode member harus diisi!", "error");
+        kodeInput.focus();
+        return;
+    }
+    if (!nama || !telp) return showNotification("Lengkapi data!", "error");
+    
+    showLoading(true);
+    try {
+        const data = { kode_member, nama, telp, alamat, status, total_poin: 0 };
+        if (id) data.id = parseInt(id);
+        
+        const res = await fetch(id ? '/api/member/update' : '/api/member/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (!res.ok) {
+            const e = await res.json();
+            throw new Error(e.error || 'Gagal menyimpan');
+        }
+        
+        showNotification("Data tersimpan!", "success");
+        resetForm();
+        loadMember();
+    } catch (e) {
+        showNotification(e.message, "error");
+    } finally {
+        showLoading(false);
+    }
+}
+
+async function editMember(id) {
+    const m = member.find(x => x.id == id);
+    if (!m) return;
+    editId.value = m.id;
+    kodeInput.value = m.kode_member || "";
+    namaInput.value = m.nama || "";
+    telpInput.value = m.telp || "";
+    alamatInput.value = m.alamat || "";
+    statusSelect.value = m.status || "active";
+    namaInput.focus();
+}
+
+async function deleteMember(id) {
+    if(!confirm("Hapus data member ini?")) return;
+    showLoading(true);
+    try {
+        const res = await fetch('/api/member/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+        if (!res.ok) throw new Error('Gagal menghapus');
+        showNotification("Dihapus", "success");
+        loadMember();
+    } catch (e) {
+        showNotification(e.message, "error");
+    } finally {
+        showLoading(false);
+    }
+}
+
+// ===== FORM FUNCTIONS =====
+function resetForm() {
+    editId.value = "";
+    kodeInput.value = "";
+    namaInput.value = ""; 
+    telpInput.value = ""; 
+    alamatInput.value = "";
+    statusSelect.value = "active";
+    namaInput.focus();
+}
+
+// ===== FILTER, SORT & PAGINATION =====
+function applyFilter() {
+    const q = searchInput.value.toLowerCase();
+    filtered = member.filter(m => 
+        (m.kode_member+"").toLowerCase().includes(q) || 
+        m.nama.toLowerCase().includes(q) || 
+        (m.telp+"").includes(q) || 
+        (m.alamat+"").toLowerCase().includes(q)
+    );
+    page = 1;
+    applySort();
+}
+
+function applySort() {
+    if (sortKey) {
+        filtered.sort((a, b) => {
+            let valA = a[sortKey] || "";
+            let valB = b[sortKey] || "";
+            
+            if (sortKey === 'total_poin' || sortKey === 'kode_member') {
+                valA = Number(valA); valB = Number(valB);
+                return sortDir === "asc" ? valA - valB : valB - valA;
+            }
+            valA = valA.toString().toLowerCase();
+            valB = valB.toString().toLowerCase();
+            if (valA < valB) return sortDir === "asc" ? -1 : 1;
+            if (valA > valB) return sortDir === "asc" ? 1 : -1;
+            return 0;
+        });
+    }
+    renderPage();
+    updateSortIcons();
+    updatePaginationButtons();
+}
+
+function sortBy(key) {
+    if (sortKey === key) {
+        sortDir = sortDir === "asc" ? "desc" : "asc";
+    } else {
+        sortKey = key;
+        sortDir = "asc";
+    }
+    applySort();
+}
+
+function renderPage() {
+    const start = (page - 1) * limit;
+    const end = start + limit;
+    const data = filtered.slice(start, end);
+    
+    if (data.length === 0) {
+        memberTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:#94a3b8;">Data tidak ditemukan</td></tr>`;
+    } else {
+        memberTableBody.innerHTML = data.map(m => `
+            <tr>
+                <td><div style="font-weight:bold; color:#db2777; font-size:10px;">${m.kode_member || "-"}</div></td>
+                <td><div class="nama-member">${m.nama}</div></td>
+                <td style="font-size:10px;">${m.telp || "-"}</td>
+                <td><div class="alamat-member">${m.alamat || "-"}</div></td>
+                <td><span class="poin-badge">${m.total_poin}</span></td>
+                <td><span class="status-active">${m.status==='active'?'Aktif':'Non'}</span></td>
+                <td class="aksi-btn">
+                    <button onclick="editMember(${m.id})" class="small" style="background:#3b82f6;">Edit</button>
+                    <button onclick="deleteMember(${m.id})" class="small" style="background:#ef4444;">Hapus</button>
+                </td>
+            </tr>
+        `).join("");
+    }
+    
+    const total = Math.ceil(filtered.length / limit) || 1;
+    pageInfo.textContent = `Hal ${page} dari ${total}`;
+}
+
+function updateSortIcons() {
+    document.querySelectorAll("#memberTable th").forEach(th => th.classList.remove("sort-asc", "sort-desc"));
+    const map = { 'kode_member': 0, 'nama': 1, 'telp': 2, 'alamat': 3, 'total_poin': 4, 'status': 5 };
+    if (sortKey && map[sortKey] !== undefined) {
+        const h = document.querySelectorAll("#memberTable th")[map[sortKey]];
+        if (h) h.classList.add(sortDir === "asc" ? "sort-asc" : "sort-desc");
+    }
+}
+
+function updateStats() { totalMemberSpan.textContent = member.length; }
+function updatePaginationButtons() {
+    const t = Math.ceil(filtered.length / limit);
+    prevBtn.disabled = page <= 1; prevBtn.style.opacity = page <= 1 ? "0.5" : "1";
+    nextBtn.disabled = page >= t; nextBtn.style.opacity = page >= t ? "0.5" : "1";
+}
+function nextPage() { const t = Math.ceil(filtered.length / limit); if(page<t) { page++; renderPage(); updatePaginationButtons(); tableContainer.scrollTop = 0; } }
+function prevPage() { if(page>1) { page--; renderPage(); updatePaginationButtons(); tableContainer.scrollTop = 0; } }
+function changeLimit() { limit = parseInt(limitSelect.value); page=1; renderPage(); updatePaginationButtons(); }
+function refreshData() { loadMember(); }
+
+// Export/Import (CLEAN LOGIC)
+function exportExcel() {
+    const ws = XLSX.utils.json_to_sheet(member.map(({id,...r})=>r));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Member");
+    XLSX.writeFile(wb, `Member_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+async function importExcel(e) {
+    const f = e.target.files[0]; if(!f) return;
+    if(!confirm("Gunakan format Excel sesuai Template yang sudah didownload. Lanjutkan?")) { e.target.value = ""; return; }
+    showLoading(true);
+    
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+        try {
+            const wb = XLSX.read(evt.target.result, {type:'array'});
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]); // Read as Object directly
+            
+            let s = 0;
+            for(let r of rows) {
+                // Mapping untuk kompatibilitas (Bisa baca 'nama' atau 'nama_member')
+                const kode = r.kode_member || r['Kode Member'] || r['kode'];
+                const nama = r.nama || r['Nama Member'] || r['nama'];
+                const telp = r.telp || r['Telepon'] || r['telp'];
+                const alamat = r.alamat || r['Alamat'] || r['alamat'];
+                const poin = r.total_poin || r['Poin'] || r['poin'] || 0;
+                const status = r.status || r['Status'] || 'active';
+                
+                if (kode && nama) {
+                    const d = { 
+                        kode_member: String(kode), 
+                        nama: String(nama), 
+                        telp: String(telp || ''), 
+                        alamat: String(alamat || ''), 
+                        status: String(status), 
+                        total_poin: Number(poin) || 0 
+                    };
+                    
+                    const res = await fetch('/api/member/add', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)});
+                    if(res.ok) s++;
+                }
+            }
+            showNotification(`Import ${s} berhasil`, "success");
+            loadMember();
+        } catch(err) { 
+            console.error(err);
+            showNotification("Format salah. Gunakan file Template.", "error"); 
+        }
+        e.target.value = ""; 
+        showLoading(false);
+    };
+    reader.readAsArrayBuffer(f);
+}
+</script>
+</body>
+</html>

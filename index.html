@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmsMart Login</title>
+
+<!-- Google Fonts: Tajawal (Modern) & Amiri (Nuansa Arab Kaligrafi) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@1,400;1,700&family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===== TAMPILAN ISLAMI MODERN & MEWAH ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Tajawal', sans-serif;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #021f1b; /* Hijau Sangat Gelap */
+  overflow: hidden;
+  position: relative;
+}
+
+/* Pola Geometris Islami Menggunakan CSS Gradient */
+body::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background-image: 
+    radial-gradient(circle, rgba(212, 175, 55, 0.1) 2px, transparent 2.5px),
+    linear-gradient(45deg, #062c26 25%, transparent 25%, transparent 75%, #062c26 75%, #062c26),
+    linear-gradient(45deg, #062c26 25%, transparent 25%, transparent 75%, #062c26 75%, #062c26);
+  background-position: 0 0, 10px 10px, 10px 10px;
+  background-size: 40px 40px;
+  opacity: 0.3;
+  z-index: 0;
+}
+
+/* Cahaya ambient di belakang */
+body::after {
+  content: '';
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+}
+
+/* Container Login */
+.login-container {
+  position: relative;
+  z-index: 1;
+  width: 380px;
+  padding: 50px 30px;
+  background: rgba(6, 44, 38, 0.6); /* Glass hijau tua */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 20px;
+  border: 1px solid rgba(212, 175, 55, 0.2); /* Border Emas Tipis */
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    inset 0 0 20px rgba(212, 175, 55, 0.05); /* Glow dalam */
+  text-align: center;
+  color: #fff;
+  animation: slideUp 0.8s ease-out;
+}
+
+/* Animasi Masuk */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Dekorasi Bismillah */
+.bismillah {
+  font-family: 'Amiri', serif;
+  font-size: 1.8em;
+  color: #d4af37; /* Emas */
+  margin-bottom: 10px;
+  font-style: italic;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.login-container h2 {
+  font-size: 1.8em;
+  margin-bottom: 30px;
+  color: #ecfdf5; /* Putih kehijauan */
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Styling Input */
+.input-group {
+  position: relative;
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9em;
+  color: #6ee7b7; /* Hijau muda emerald */
+  font-weight: 500;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  outline: none;
+  color: #fff;
+  font-size: 1em;
+  transition: all 0.3s ease;
+}
+
+.input-group input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* Efek Fokus: Emas */
+.input-group input:focus {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #d4af37;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+}
+
+/* Tombol Login */
+.btn-login {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  background: linear-gradient(135deg, #b48811 0%, #d4af37 50%, #b48811 100%); /* Gradien Emas Realistis */
+  border: none;
+  border-radius: 12px;
+  color: #062c26; /* Teks Hijau Tua */
+  font-size: 1.1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+.btn-login:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5);
+  filter: brightness(1.1);
+}
+
+.btn-login:active {
+  transform: translateY(1px);
+}
+
+/* Link Footer */
+.links {
+  margin-top: 25px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9em;
+}
+
+.links a {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  transition: 0.3s;
+  position: relative;
+}
+
+.links a:hover {
+  color: #d4af37;
+}
+
+/* Pesan Error */
+.msg {
+  margin-top: 15px;
+  padding: 10px;
+  background: rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  color: #fca5a5;
+  border-radius: 8px;
+  font-size: 0.9em;
+  display: none;
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Responsif */
+@media (max-width: 480px) {
+  .login-container {
+    width: 90%;
+    padding: 40px 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+  <!-- Karakter Unicode Bismillah (﷽) -->
+  <div class="bismillah">﷽</div>
+  
+  <h2>SmsMart Login</h2>
+
+  <div class="input-group">
+    <label>Username</label>
+    <!-- ID tetap sama -->
+    <input id="user" type="text" placeholder="Masukkan username" autocomplete="off">
+  </div>
+
+  <div class="input-group">
+    <label>Password</label>
+    <!-- ID tetap sama -->
+    <input id="pass" type="password" placeholder="Masukkan password">
+  </div>
+
+  <input type="submit" value="Masuk" class="btn-login" onclick="login()">
+
+  <div class="links">
+    <a href="#">Lupa Password?</a>
+    <a href="#">Daftar Akun</a>
+  </div>
+
+  <div id="msg" class="msg"></div>
+</div>
+
+<script>
+/**************************************************
+ * LOGIN LOGIC — SERVER ONLY (NO localStorage)
+ * LOGIKA TIDAK DIUBAH
+ **************************************************/
+async function login(){
+  const u = user.value.trim();
+  const p = pass.value.trim();
+  const msgBox = document.getElementById("msg");
+  const btn = document.querySelector('.btn-login');
+  
+  msgBox.innerText = "";
+  msgBox.style.display = "none";
+
+  if(!u || !p){
+    msgBox.innerText = "Username dan password wajib diisi";
+    msgBox.style.display = "block";
+    return;
+  }
+
+  // UX Enhancement: Loading state pada tombol Emas
+  const originalText = btn.value;
+  btn.value = "Sedang Memproses...";
+  btn.disabled = true;
+  btn.style.opacity = "0.7";
+
+  try{
+    const res = await fetch("/api/login",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      credentials: "include",
+      body:JSON.stringify({username:u,password:p})
+    });
+
+    if(!res.ok){
+      msgBox.innerText = "Username atau password salah";
+      msgBox.style.display = "block";
+      btn.value = originalText;
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      return;
+    }
+
+    const data = await res.json();
+
+    if(data.role === "admin"){
+      location.href = "admin/dashboard.html";
+    }else{
+      location.href = "kasir/kasir.html";
+    }
+
+  }catch(e){
+    msgBox.innerText = "Server tidak dapat dihubungi";
+    msgBox.style.display = "block";
+    btn.value = originalText;
+    btn.disabled = false;
+    btn.style.opacity = "1";
+  }
+}
+</script>
+
+</body>
+</html>

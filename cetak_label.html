@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Cetak Label Harga — SmsMart</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f6f8}
+
+/* HEADER */
+header{
+  position:fixed;top:0;left:0;right:0;height:60px;
+  background:#16a085;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;z-index:1000
+}
+
+/* SIDEBAR */
+aside{
+  position:fixed;top:60px;left:0;bottom:0;width:240px;
+  background:#f1f5f9;padding:15px 10px;overflow:hidden
+}
+.brand{text-align:center;font-size:20px;font-weight:bold;color:#6b21a8;margin-bottom:15px}
+.menu-btn{
+  display:block;margin:8px 0;padding:12px;border-radius:8px;
+  color:#fff;text-decoration:none;font-weight:bold;text-align:center
+}
+.dashboard{background:#16a34a}
+.barang{background:#f59e0b}
+.laporan{background:#9333ea}
+.user{background:#92400e}
+.supplier{background:#06b6d4}
+.member{background:#db2777}
+.promo{background:#e74c3c}
+.cetak-label{background:#011fff}
+.menu-btn.active{outline:3px solid rgba(255,255,255,.6);transform:scale(1.03)}
+
+/* MAIN */
+main{
+  margin-left:240px;
+  padding:20px;
+  padding-top:80px;
+  height:100vh;
+  overflow:auto;
+}
+
+/* CONTROLS BAR ATAS */
+.controls-bar {
+  background:#fff;
+  border-radius:10px;
+  padding:15px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom:20px;
+}
+
+.controls-grid {
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:15px;
+}
+
+.control-group{
+  margin-bottom:0;
+  padding-bottom:0;
+  border-bottom:none;
+}
+
+.control-group h4{
+  margin:0 0 8px 0;
+  color:#2c3e50;
+  font-size:13px;
+  font-weight:bold;
+}
+
+/* MAIN CONTENT AREA */
+.content-area {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:20px;
+  height:calc(100vh - 200px);
+}
+
+/* PREVIEW AREA */
+.preview-area{
+  background:#fff;
+  border-radius:10px;
+  padding:15px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+.preview-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  padding-bottom:10px;
+  border-bottom:1px solid #eaeaea;
+}
+
+.preview-title{
+  font-size:16px;
+  font-weight:bold;
+  color:#2c3e50;
+}
+
+.preview-actions{
+  display:flex;
+  gap:10px;
+}
+
+.tabs {
+  display:flex;
+  gap:5px;
+  margin-bottom:15px;
+  border-bottom:1px solid #eaeaea;
+  padding-bottom:5px;
+}
+
+.tab-btn {
+  padding:8px 15px;
+  background:#f1f5f9;
+  border:none;
+  border-radius:5px 5px 0 0;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:bold;
+  color:#555;
+}
+
+.tab-btn.active {
+  background:#16a085;
+  color:white;
+}
+
+.tab-content {
+  flex:1;
+  overflow:hidden;
+}
+
+/* PREVIEW GRID */
+.preview-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(6cm, 1fr));
+  gap:15px;
+  max-height:calc(100vh - 300px);
+  overflow-y:auto;
+  padding:10px;
+  background:#f8f9fa;
+  border-radius:5px;
+}
+
+/* LABEL PREVIEW */
+.label-preview{
+  width:6cm;
+  height:4cm;
+  background:white;
+  border:1px solid #ddd;
+  border-radius:5px;
+  padding:8px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+  page-break-inside:avoid;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* EDITOR AREA */
+.editor-area {
+  background:#fff;
+  border-radius:10px;
+  padding:15px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  display:none;
+  flex-direction:column;
+  max-height:calc(100vh - 300px);
+  overflow:hidden;
+}
+
+.editor-area.show {
+  display:flex;
+}
+
+.editor-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  padding-bottom:10px;
+  border-bottom:1px solid #eaeaea;
+}
+
+.editor-title {
+  font-size:16px;
+  font-weight:bold;
+  color:#2c3e50;
+}
+
+.editor-content {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  flex:1;
+  overflow:hidden;
+}
+
+.editor-preview {
+  border:1px solid #ddd;
+  border-radius:5px;
+  padding:10px;
+  background:#f8f9fa;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:auto;
+}
+
+.editor-controls {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  overflow-y:auto;
+}
+
+.control-field {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+
+.control-field label {
+  font-size:12px;
+  font-weight:bold;
+  color:#2c3e50;
+}
+
+.control-field input, .control-field select, .control-field textarea {
+  padding:8px 10px;
+  border:1px solid #ddd;
+  border-radius:5px;
+  font-size:12px;
+  font-family:monospace;
+}
+
+.control-field textarea {
+  min-height:80px;
+  resize:vertical;
+}
+
+.btn-group {
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+  flex-wrap:wrap;
+}
+
+/* KONTROL FORM */
+.controls{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.control-row{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.control-label{
+  font-size:12px;
+  color:#555;
+  min-width:100px;
+}
+
+select, input[type="number"]{
+  flex:1;
+  padding:8px 10px;
+  border:1px solid #ddd;
+  border-radius:5px;
+  font-size:12px;
+}
+
+.btn{
+  padding:10px 15px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  justify-content:center;
+  transition:all 0.3s;
+  font-size:12px;
+}
+
+.btn-primary{
+  background:#16a085;
+  color:white;
+}
+
+.btn-primary:hover{
+  background:#138a72;
+}
+
+.btn-secondary{
+  background:#6c757d;
+  color:white;
+}
+
+.btn-secondary:hover{
+  background:#5a6268;
+}
+
+.btn-success {
+  background:#28a745;
+  color:white;
+}
+
+.btn-success:hover {
+  background:#218838;
+}
+
+.btn-warning {
+  background:#ffc107;
+  color:#212529;
+}
+
+.btn-warning:hover {
+  background:#e0a800;
+}
+
+.btn-danger {
+  background:#dc3545;
+  color:white;
+}
+
+.btn-danger:hover {
+  background:#c82333;
+}
+
+.btn-sm {
+  padding:5px 10px;
+  font-size:11px;
+}
+
+/* TEMPLATE PREVIEW */
+.template-preview{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:10px;
+  margin-top:10px;
+}
+
+.template-item{
+  padding:10px;
+  border:2px solid #ddd;
+  border-radius:5px;
+  cursor:pointer;
+  text-align:center;
+  transition:all 0.3s;
+}
+
+.template-item:hover{
+  border-color:#16a085;
+  background:#f0f9f7;
+}
+
+.template-item.selected{
+  border-color:#16a085;
+  background:#e8f6f3;
+  box-shadow:0 0 0 2px rgba(22,160,133,0.2);
+}
+
+.template-item .preview-box{
+  width:100%;
+  height:60px;
+  background:#f8f9fa;
+  border-radius:3px;
+  margin-bottom:5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#666;
+  font-size:11px;
+  overflow:hidden;
+}
+
+.template-name{
+  font-size:11px;
+  font-weight:bold;
+  color:#2c3e50;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* MODAL PRODUK */
+.modal{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background:rgba(0,0,0,0.5);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:2000;
+}
+
+.modal.show{
+  display:flex;
+}
+
+.modal-content{
+  background:white;
+  width:80%;
+  max-width:900px;
+  max-height:80vh;
+  border-radius:10px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+.modal-header{
+  padding:15px 20px;
+  background:#16a085;
+  color:white;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.modal-body{
+  padding:20px;
+  flex:1;
+  overflow:auto;
+}
+
+.modal-footer{
+  padding:15px 20px;
+  border-top:1px solid #ddd;
+  text-align:right;
+}
+
+/* Tabel Produk */
+.table-container{
+  max-height:400px;
+  overflow-y:auto;
+  border:1px solid #ddd;
+  border-radius:5px;
+}
+
+.table-produk{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+}
+
+.table-produk th{
+  background:#f8f9fa;
+  padding:10px;
+  text-align:left;
+  border-bottom:2px solid #dee2e6;
+  position:sticky;
+  top:0;
+}
+
+.table-produk td{
+  padding:8px 10px;
+  border-bottom:1px solid #dee2e6;
+}
+
+.table-produk tr:hover{
+  background:#f8f9fa;
+}
+
+.checkbox-cell{
+  width:30px;
+  text-align:center;
+}
+
+.btn-select{
+  padding:5px 10px;
+  background:#28a745;
+  color:white;
+  border:none;
+  border-radius:3px;
+  cursor:pointer;
+  font-size:11px;
+}
+
+.btn-select:hover{
+  background:#218838;
+}
+
+.selected-count{
+  background:#16a085;
+  color:white;
+  padding:5px 10px;
+  border-radius:15px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+/* PRINT AREA */
+#printArea{
+  display:none;
+}
+
+@page {
+  size: A4;
+  margin: 0.5cm;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  
+  #printArea, #printArea * {
+    visibility: visible;
+  }
+  
+  #printArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    display: block;
+  }
+  
+  .label-print {
+    width: 6cm;
+    height: 4cm;
+    float: left;
+    page-break-inside: avoid;
+    margin: 0.1cm;
+  }
+}
+
+/* BARCODE STYLES */
+.barcode-container {
+  text-align:center;
+  margin:5px 0;
+}
+
+.barcode-bars {
+  font-family: 'Libre Barcode 128', cursive;
+  font-size:36px;
+  line-height:1;
+  margin-bottom:2px;
+}
+
+.barcode-number {
+  font-family: 'Courier New', monospace;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:1.5px;
+  color:#000;
+  margin-top:2px;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .controls-grid {
+    grid-template-columns:repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  aside {
+    display:none;
+  }
+  
+  main {
+    margin-left:0;
+  }
+  
+  .controls-grid {
+    grid-template-columns:1fr;
+  }
+  
+  .editor-content {
+    grid-template-columns:1fr;
+  }
+}
+</style>
+<!-- Barcode Font -->
+<link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <div>🏷️ CETAK LABEL HARGA — SmsMart</div>
+  <div>Administrator</div>
+</header>
+
+<aside>
+  <div class="brand">SmsMart</div>
+  <a href="dashboard.html" class="menu-btn dashboard">Dashboard</a>
+  <a href="produk.html" class="menu-btn barang">Master Barang</a>
+  <a href="laporan.html" class="menu-btn laporan">Laporan</a>
+  <a href="user.html" class="menu-btn user">Pengguna</a>
+  <a href="supplier.html" class="menu-btn supplier">Supplier</a>
+  <a href="member.html" class="menu-btn member">Member</a>
+  <a href="promo.html" class="menu-btn promo">Promo</a>
+  <a href="cetak_label.html" class="menu-btn cetak-label active">Cetak Label</a>
+</aside>
+
+<main>
+  <!-- CONTROLS BAR ATAS -->
+  <div class="controls-bar">
+    <div class="controls-grid">
+      <!-- KOLOM 1: Pilih Template -->
+      <div class="control-group">
+        <h4>📁 Pilih Template</h4>
+        <div class="template-preview" id="templateList">
+          <!-- Template akan diisi oleh JS -->
+        </div>
+      </div>
+      
+      <!-- KOLOM 2: Pengaturan Cetak -->
+      <div class="control-group">
+        <h4>⚙️ Pengaturan Cetak</h4>
+        <div class="controls">
+          <div class="control-row">
+            <span class="control-label">Jumlah/Item:</span>
+            <input type="number" id="jumlahPerItem" value="1" min="1" max="50">
+          </div>
+          <div class="control-row">
+            <span class="control-label">Baris per Halaman:</span>
+            <select id="rowsPerPage">
+              <option value="4">4 Baris</option>
+              <option value="5" selected>5 Baris</option>
+              <option value="6">6 Baris</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Kolom per Baris:</span>
+            <select id="colsPerRow">
+              <option value="2">2 Kolom</option>
+              <option value="3">3 Kolom</option>
+              <option value="4" selected>4 Kolom</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <!-- KOLOM 3: Produk Terpilih -->
+      <div class="control-group">
+        <h4>📦 Produk Terpilih</h4>
+        <div class="controls">
+          <div class="control-row">
+            <span class="control-label">Jumlah Produk:</span>
+            <span id="selectedCount" class="selected-count">0 produk</span>
+          </div>
+          <div class="control-row">
+            <button class="btn btn-secondary" onclick="bukaModalProduk()" style="flex:1">
+              <span>📋 Pilih Produk</span>
+            </button>
+          </div>
+          <div class="control-row">
+            <button class="btn btn-primary" onclick="generatePreview()" style="flex:1">
+              <span>👁️ Preview Label</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- KOLOM 4: Aksi Cetak -->
+      <div class="control-group">
+        <h4>🖨️ Aksi Cetak</h4>
+        <div class="controls">
+          <div class="control-row">
+            <button class="btn btn-primary" onclick="cetakLabel()" style="flex:1;background:#e74c3c">
+              <span>🖨️ Cetak Label</span>
+            </button>
+          </div>
+          <div class="control-row">
+            <button class="btn btn-secondary" onclick="resetSelections()" style="flex:1">
+              <span>🗑️ Reset Pilihan</span>
+            </button>
+          </div>
+          <div class="control-row">
+            <button class="btn btn-warning" onclick="toggleEditor()" style="flex:1">
+              <span>✏️ Edit Template</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- MAIN CONTENT AREA -->
+  <div class="content-area">
+    <!-- PREVIEW AREA -->
+    <div class="preview-area">
+      <div class="preview-header">
+        <div class="preview-title">Preview Label Harga</div>
+        <div class="preview-actions">
+          <button class="btn btn-secondary" onclick="cetakSekarang()">
+            <span>🖨️ Cetak Sekarang</span>
+          </button>
+        </div>
+      </div>
+      
+      <div class="preview-grid" id="previewGrid">
+        <div class="preview-placeholder">
+          <div style="text-align:center;color:#999;padding:40px;">
+            <div style="font-size:48px;margin-bottom:20px;">🏷️</div>
+            <p style="font-size:14px;margin-bottom:10px;">Pilih template dan produk terlebih dahulu</p>
+            <p style="font-size:12px;color:#777;">Klik "Pilih Produk" untuk menambahkan produk, lalu "Preview Label"</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- EDITOR TEMPLATE AREA -->
+    <div class="editor-area" id="editorArea">
+      <div class="editor-header">
+        <div class="editor-title">✏️ Editor Template Label</div>
+        <button class="btn btn-secondary" onclick="toggleEditor()">
+          <span>✕ Tutup Editor</span>
+        </button>
+      </div>
+      
+      <div class="editor-content">
+        <div class="editor-preview" id="editorPreview">
+          <div style="text-align:center;color:#999;">
+            <p>Preview akan muncul di sini</p>
+            <p style="font-size:11px;margin-top:10px;">Edit template di sebelah kanan</p>
+          </div>
+        </div>
+        
+        <div class="editor-controls">
+          <div class="control-field">
+            <label for="templateName">Nama Template:</label>
+            <input type="text" id="templateName" placeholder="Masukkan nama template...">
+          </div>
+          
+          <div class="control-field">
+            <label for="templateType">Jenis Template:</label>
+            <select id="templateType" onchange="updateTemplateBasedOnType()">
+              <option value="normal">Normal</option>
+              <option value="promo">Promo</option>
+              <option value="diskon">Diskon</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          
+          <div class="control-field">
+            <label for="templateHtml">HTML Template:</label>
+            <textarea id="templateHtml" placeholder="Kode HTML template..." rows="6">
+<div class="label-template">
+  <div class="product-name">{{nama}}</div>
+  <div class="product-desc">{{kategori}}</div>
+  <div class="barcode-container">
+    <div class="barcode-bars">{{barcode}}</div>
+    <div class="barcode-number">{{barcode}}</div>
+  </div>
+  <div class="price">Rp {{harga_pcs}}</div>
+  <div class="info">{{tanggal_cetak}}</div>
+</div></textarea>
+          </div>
+          
+          <div class="control-field">
+            <label for="templateCss">CSS Styling:</label>
+            <textarea id="templateCss" placeholder="Kode CSS styling..." rows="4">
+.label-template {
+  width: 6cm;
+  height: 4cm;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+.product-name {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+.price {
+  font-size: 24px;
+  font-weight: bold;
+  color: #e74c3c;
+  margin: 10px 0;
+}
+.info {
+  font-size: 10px;
+  color: #666;
+}</textarea>
+          </div>
+          
+          <div class="control-field">
+            <label for="previewData">Data Preview:</label>
+            <select id="previewData" onchange="updateEditorPreview()">
+              <option value="default">Data Default</option>
+              <option value="produk1">Indomie Goreng</option>
+              <option value="produk2">Aqua 600ml</option>
+              <option value="promo">Produk Promo</option>
+            </select>
+          </div>
+          
+          <div class="btn-group">
+            <button class="btn btn-success" onclick="updateEditorPreview()">
+              <span>🔄 Update Preview</span>
+            </button>
+            <button class="btn btn-primary" onclick="simpanTemplate()">
+              <span>💾 Simpan Template</span>
+            </button>
+            <button class="btn btn-warning" onclick="simpanTemplateBaru()">
+              <span>➕ Simpan Baru</span>
+            </button>
+            <button class="btn btn-secondary" onclick="resetTemplateForm()">
+              <span>↩️ Reset</span>
+            </button>
+            <button class="btn btn-danger" onclick="hapusTemplate()">
+              <span>🗑️ Hapus</span>
+            </button>
+          </div>
+          
+          <div style="margin-top:15px;padding:10px;background:#f8f9fa;border-radius:5px;font-size:11px;">
+            <strong>📌 Variabel yang Tersedia:</strong><br>
+            <code>{{nama}}</code> - Nama produk<br>
+            <code>{{barcode}}</code> - Kode barcode (garis & angka)<br>
+            <code>{{harga_pcs}}</code> - Harga per pcs<br>
+            <code>{{harga_lama}}</code> - Harga sebelum diskon<br>
+            <code>{{persen_diskon}}</code> - Persentase diskon<br>
+            <code>{{kategori}}</code> - Kategori produk<br>
+            <code>{{stok}}</code> - Stok tersedia<br>
+            <code>{{tanggal_cetak}}</code> - Tanggal cetak<br>
+            <code>{{company}}</code> - Nama perusahaan
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL PILIH PRODUK -->
+<div class="modal" id="modalProduk">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin:0;">Pilih Produk untuk Label</h3>
+      <button onclick="tutupModalProduk()" style="background:none;border:none;color:white;font-size:20px;cursor:pointer">
+        ×
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:15px;">
+        <input type="text" id="searchProdukModal" placeholder="Cari produk (nama, barcode, kategori)..." 
+               style="width:100%;padding:10px;border:1px solid #ddd;border-radius:5px;">
+      </div>
+      <div class="table-container">
+        <table class="table-produk">
+          <thead>
+            <tr>
+              <th class="checkbox-cell">
+                <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+              </th>
+              <th>Barcode</th>
+              <th>Nama Produk</th>
+              <th>Kategori</th>
+              <th>Harga PCS</th>
+              <th>Stok</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="modalProdukList">
+            <!-- Produk akan diisi oleh JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="tutupModalProduk()" style="margin-right:10px">
+        Batal
+      </button>
+      <button class="btn btn-primary" onclick="simpanPilihanProduk()">
+        Simpan Pilihan (<span id="selectedCountModal">0</span> produk)
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- AREA CETAK (HIDDEN) -->
+<div id="printArea"></div>
+
+<script>
+// Variabel global
+let semuaProduk = [];
+let produkTerpilih = [];
+let templates = [];
+let selectedTemplateId = null;
+let editingTemplateId = null;
+
+// Toggle editor
+function toggleEditor() {
+  const editorArea = document.getElementById('editorArea');
+  editorArea.classList.toggle('show');
+  
+  if (editorArea.classList.contains('show')) {
+    // Load template yang dipilih ke editor
+    if (selectedTemplateId) {
+      loadTemplateToEditor(selectedTemplateId);
+    } else {
+      resetTemplateForm();
+    }
+    updateEditorPreview();
+  }
+}
+
+// Load template ke editor
+function loadTemplateToEditor(templateId) {
+  const template = templates.find(t => t.id == templateId);
+  if (template) {
+    editingTemplateId = templateId;
+    document.getElementById('templateName').value = template.name;
+    document.getElementById('templateHtml').value = template.html;
+    document.getElementById('templateCss').value = template.css || '';
+    updateEditorPreview();
+  }
+}
+
+// Update template berdasarkan jenis
+function updateTemplateBasedOnType() {
+  const type = document.getElementById('templateType').value;
+  let html = '';
+  let css = '';
+  
+  switch(type) {
+    case 'normal':
+      html = `<div class="label-normal">
+  <div class="product-name">{{nama}}</div>
+  <div class="product-desc">{{kategori}}</div>
+  <div class="price-select">Select</div>
+  <div class="price-main">{{harga_format}}</div>
+  <div class="barcode-container">
+    <div class="barcode-bars">{{barcode}}</div>
+    <div class="barcode-number">{{barcode}}</div>
+  </div>
+  <div class="price-unit">Price per 1 pc.</div>
+  <div class="country">Great Britain</div>
+  <div class="company">{{company}}</div>
+</div>`;
+      css = `.label-normal {
+  width: 6cm;
+  height: 4cm;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: white;
+  font-family: Arial, sans-serif;
+  position: relative;
+  text-align: center;
+}
+.product-name {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  line-height: 1.2;
+  max-height: 32px;
+  overflow: hidden;
+}
+.product-desc {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 10px;
+}
+.price-select {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #f0f0f0;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: bold;
+}
+.price-main {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 10px 0;
+}
+.barcode-container {
+  margin: 8px 0;
+  text-align: center;
+}
+.barcode-bars {
+  font-family: 'Libre Barcode 128', cursive;
+  font-size: 36px;
+  line-height: 1;
+}
+.barcode-number {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin-top: 2px;
+}
+.price-unit {
+  font-size: 9px;
+  color: #666;
+}
+.country {
+  font-size: 9px;
+  font-weight: bold;
+  margin-top: 3px;
+}
+.company {
+  font-size: 10px;
+  color: #333;
+  margin-top: 2px;
+}`;
+      break;
+      
+    case 'promo':
+      html = `<div class="label-promo">
+  <div class="product-name">{{nama}}</div>
+  <div class="product-desc">{{kategori}}</div>
+  <div class="promo-badge">-{{persen_diskon}}%</div>
+  <div class="price-old">Rp {{harga_lama}}</div>
+  <div class="price-new">Rp {{harga_pcs}}</div>
+  <div class="barcode-container">
+    <div class="barcode-bars">{{barcode}}</div>
+    <div class="barcode-number">{{barcode}}</div>
+  </div>
+  <div class="info">{{company}} • {{tanggal_cetak}}</div>
+</div>`;
+      css = `.label-promo {
+  width: 6cm;
+  height: 4cm;
+  padding: 10px;
+  border: 2px solid #ff6b6b;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+  font-family: Arial, sans-serif;
+  position: relative;
+  text-align: center;
+}
+.product-name {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  line-height: 1.2;
+  max-height: 32px;
+  overflow: hidden;
+}
+.product-desc {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 10px;
+}
+.promo-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #ff6b6b;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+.price-old {
+  font-size: 14px;
+  text-decoration: line-through;
+  color: #999;
+  margin-bottom: 2px;
+}
+.price-new {
+  font-size: 24px;
+  font-weight: bold;
+  color: #e74c3c;
+  margin: 5px 0 10px 0;
+}
+.barcode-container {
+  margin: 5px 0;
+  text-align: center;
+}
+.barcode-bars {
+  font-family: 'Libre Barcode 128', cursive;
+  font-size: 30px;
+  line-height: 1;
+}
+.barcode-number {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin-top: 2px;
+}
+.info {
+  font-size: 9px;
+  color: #666;
+  margin-top: 5px;
+}`;
+      break;
+      
+    case 'diskon':
+      html = `<div class="label-diskon">
+  <div class="header">
+    <span class="title">DISCOUNT</span>
+    <span class="percent">{{persen_diskon}}%</span>
+  </div>
+  <div class="product-name">{{nama}}</div>
+  <div class="price-old">Rp {{harga_lama}}</div>
+  <div class="price-new">Rp {{harga_pcs}}</div>
+  <div class="barcode-container">
+    <div class="barcode-bars">{{barcode}}</div>
+    <div class="barcode-number">{{barcode}}</div>
+  </div>
+  <div class="footer">{{company}} • {{tanggal_cetak}}</div>
+</div>`;
+      css = `.label-diskon {
+  width: 6cm;
+  height: 4cm;
+  padding: 10px;
+  border: 2px solid #e74c3c;
+  border-radius: 5px;
+  background: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 5px;
+  border-bottom: 2px dashed #e74c3c;
+}
+.title {
+  background: #e74c3c;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: bold;
+}
+.percent {
+  font-size: 24px;
+  font-weight: bold;
+  color: #e74c3c;
+}
+.product-name {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  line-height: 1.2;
+  max-height: 32px;
+  overflow: hidden;
+}
+.price-old {
+  font-size: 13px;
+  text-decoration: line-through;
+  color: #999;
+  margin-bottom: 2px;
+}
+.price-new {
+  font-size: 26px;
+  font-weight: bold;
+  color: #e74c3c;
+  margin: 5px 0 10px 0;
+}
+.barcode-container {
+  margin: 8px 0;
+  text-align: center;
+}
+.barcode-bars {
+  font-family: 'Libre Barcode 128', cursive;
+  font-size: 32px;
+  line-height: 1;
+}
+.barcode-number {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin-top: 2px;
+}
+.footer {
+  font-size: 9px;
+  color: #666;
+  margin-top: 5px;
+}`;
+      break;
+  }
+  
+  document.getElementById('templateHtml').value = html;
+  document.getElementById('templateCss').value = css;
+  updateEditorPreview();
+}
+
+// Update editor preview
+function updateEditorPreview() {
+  const html = document.getElementById('templateHtml').value;
+  const css = document.getElementById('templateCss').value;
+  const dataType = document.getElementById('previewData').value;
+  
+  // Data sample untuk preview
+  let sampleData = {
+    nama: "Name of your product",
+    barcode: "1234567890",
+    harga_pcs: "25.000",
+    harga_format: "299 95",
+    harga_lama: "37.500",
+    persen_diskon: "20",
+    kategori: "Description of your product",
+    stok: "50",
+    tanggal_cetak: new Date().toLocaleDateString('id-ID'),
+    company: "Name of your company"
+  };
+  
+  if (dataType === 'produk1') {
+    sampleData = {
+      nama: "INDOMIE GORENG SPESIAL",
+      barcode: "899999901001",
+      harga_pcs: "3.500",
+      harga_format: "3 500",
+      harga_lama: "4.375",
+      persen_diskon: "20",
+      kategori: "MIE INSTAN",
+      stok: "25",
+      tanggal_cetak: new Date().toLocaleDateString('id-ID'),
+      company: "SmsMart"
+    };
+  } else if (dataType === 'produk2') {
+    sampleData = {
+      nama: "AQUA BOTOL 600ML",
+      barcode: "899999901002",
+      harga_pcs: "5.000",
+      harga_format: "5 000",
+      harga_lama: "6.250",
+      persen_diskon: "20",
+      kategori: "AIR MINERAL",
+      stok: "100",
+      tanggal_cetak: new Date().toLocaleDateString('id-ID'),
+      company: "SmsMart"
+    };
+  } else if (dataType === 'promo') {
+    sampleData = {
+      nama: "PRODUCT PROMO SPECIAL",
+      barcode: "PROMO2024001",
+      harga_pcs: "15.000",
+      harga_format: "15 000",
+      harga_lama: "25.000",
+      persen_diskon: "40",
+      kategori: "PROMOTIONAL ITEM",
+      stok: "10",
+      tanggal_cetak: new Date().toLocaleDateString('id-ID'),
+      company: "SmsMart"
+    };
+  }
+  
+  // Replace variables in HTML
+  let processedHtml = html;
+  Object.keys(sampleData).forEach(key => {
+    const pattern = new RegExp(`{{${key}}}`, 'g');
+    processedHtml = processedHtml.replace(pattern, sampleData[key]);
+  });
+  
+  // Create preview
+  const previewDiv = document.getElementById('editorPreview');
+  previewDiv.innerHTML = '';
+  
+  // Add CSS
+  if (css.trim()) {
+    const styleTag = document.createElement('style');
+    styleTag.textContent = css;
+    previewDiv.appendChild(styleTag);
+  }
+  
+  // Add HTML
+  const templateDiv = document.createElement('div');
+  templateDiv.innerHTML = processedHtml;
+  previewDiv.appendChild(templateDiv);
+}
+
+// Reset template form
+function resetTemplateForm() {
+  editingTemplateId = null;
+  document.getElementById('templateName').value = '';
+  document.getElementById('templateType').value = 'normal';
+  updateTemplateBasedOnType();
+}
+
+// Simpan template
+async function simpanTemplate() {
+  const name = document.getElementById('templateName').value.trim();
+  const html = document.getElementById('templateHtml').value.trim();
+  const css = document.getElementById('templateCss').value.trim();
+  
+  if (!name) {
+    alert('Nama template tidak boleh kosong!');
+    return;
+  }
+  
+  if (!html) {
+    alert('HTML template tidak boleh kosong!');
+    return;
+  }
+  
+  try {
+    const url = editingTemplateId ? 
+      `/api/label/templates/update/${editingTemplateId}` : 
+      '/api/label/templates/save';
+    
+    const method = editingTemplateId ? 'PUT' : 'POST';
+    
+    const response = await fetch(url, {
+      method: method,
+      headers: { 
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        name: name,
+        html: html,
+        css: css,
+        is_default: false
+      })
+    });
+    
+    if (response.ok) {
+      const result = await response.json();
+      alert('Template berhasil disimpan!');
+      loadTemplates(); // Reload templates
+      toggleEditor(); // Tutup editor
+    } else {
+      const error = await response.json();
+      alert('Gagal menyimpan template: ' + (error.error || 'Unknown error'));
+    }
+  } catch (error) {
+    console.error('Error saving template:', error);
+    alert('Gagal menyimpan template: ' + error.message);
+  }
+}
+
+// Simpan template baru (duplikat)
+async function simpanTemplateBaru() {
+  const name = prompt('Masukkan nama untuk template baru:', document.getElementById('templateName').value + ' (Copy)');
+  if (!name) return;
+  
+  const html = document.getElementById('templateHtml').value.trim();
+  const css = document.getElementById('templateCss').value.trim();
+  
+  try {
+    const response = await fetch('/api/label/templates/save', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        name: name,
+        html: html,
+        css: css,
+        is_default: false
+      })
+    });
+    
+    if (response.ok) {
+      const result = await response.json();
+      alert('Template baru berhasil disimpan!');
+      loadTemplates(); // Reload templates
+    } else {
+      const error = await response.json();
+      alert('Gagal menyimpan template: ' + (error.error || 'Unknown error'));
+    }
+  } catch (error) {
+    console.error('Error saving template:', error);
+    alert('Gagal menyimpan template: ' + error.message);
+  }
+}
+
+// Hapus template
+async function hapusTemplate() {
+  if (!editingTemplateId) {
+    alert('Pilih template yang ingin dihapus dari daftar template terlebih dahulu!');
+    return;
+  }
+  
+  const template = templates.find(t => t.id == editingTemplateId);
+  if (template && template.is_default) {
+    alert('Template default tidak dapat dihapus!');
+    return;
+  }
+  
+  if (confirm(`Hapus template "${template?.name}"?`)) {
+    try {
+      const response = await fetch(`/api/label/templates/delete/${editingTemplateId}`, {
+        method: 'DELETE'
+      });
+      
+      if (response.ok) {
+        alert('Template berhasil dihapus!');
+        resetTemplateForm();
+        loadTemplates();
+        toggleEditor();
+      } else {
+        const error = await response.json();
+        alert('Gagal menghapus template: ' + (error.error || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Error deleting template:', error);
+      alert('Gagal menghapus template: ' + error.message);
+    }
+  }
+}
+
+// Load templates
+async function loadTemplates() {
+  try {
+    const response = await fetch('/api/label/templates');
+    if (!response.ok) {
+      throw new Error('Gagal mengambil templates: ' + response.status);
+    }
+    templates = await response.json();
+    renderTemplateList();
+  } catch (error) {
+    console.error('Error loading templates:', error);
+    templates = [
+      { id: 1, name: "Normal", is_default: true },
+      { id: 2, name: "Promotional", is_default: false },
+      { id: 3, name: "Promo Background", is_default: false },
+      { id: 4, name: "Discount", is_default: false }
+    ];
+    renderTemplateList();
+  }
+}
+
+// Render template list
+function renderTemplateList() {
+  const container = document.getElementById('templateList');
+  if (!container) return;
+  
+  container.innerHTML = '';
+  
+  templates.forEach(template => {
+    const div = document.createElement('div');
+    div.className = `template-item ${selectedTemplateId === template.id ? 'selected' : ''}`;
+    div.onclick = (e) => {
+      if (!e.target.closest('.edit-btn')) {
+        selectedTemplateId = template.id;
+        renderTemplateList();
+      }
+    };
+    
+    let bgColor = '#f5f7fa';
+    let textColor = '#2c3e50';
+    
+    if (template.name.includes('Promo') || template.name.includes('Discount')) {
+      bgColor = '#ff6b6b';
+      textColor = 'white';
+    } else if (template.name.includes('Normal')) {
+      bgColor = '#16a085';
+      textColor = 'white';
+    }
+    
+    div.innerHTML = `
+      <div class="preview-box" style="background:${bgColor};color:${textColor};">
+        <strong style="font-size:11px;">${template.name}</strong>
+        ${template.is_default ? '<div style="font-size:8px;">Default</div>' : ''}
+        ${selectedTemplateId === template.id ? '<div style="font-size:8px;">✓ Dipilih</div>' : ''}
+      </div>
+      <div class="template-name">
+        <span>${template.name}</span>
+        <button class="btn btn-sm btn-secondary edit-btn" onclick="event.stopPropagation(); loadTemplateToEditor(${template.id}); toggleEditor();">
+          ✏️ Edit
+        </button>
+      </div>
+    `;
+    
+    container.appendChild(div);
+  });
+  
+  // Pilih template pertama jika belum ada yang dipilih
+  if (!selectedTemplateId && templates.length > 0) {
+    selectedTemplateId = templates[0].id;
+    renderTemplateList();
+  }
+}
+
+// Buka modal produk
+async function bukaModalProduk() {
+  try {
+    const response = await fetch('/api/produk');
+    if (!response.ok) {
+      throw new Error('Gagal mengambil data produk');
+    }
+    semuaProduk = await response.json();
+    renderModalProdukList();
+    document.getElementById('modalProduk').classList.add('show');
+  } catch (error) {
+    console.error('Error loading products:', error);
+    alert('Gagal memuat data produk: ' + error.message);
+  }
+}
+
+// Tutup modal produk
+function tutupModalProduk() {
+  document.getElementById('modalProduk').classList.remove('show');
+}
+
+// Render modal produk list
+function renderModalProdukList(filter = '') {
+  const tbody = document.getElementById('modalProdukList');
+  const searchTerm = filter.toLowerCase();
+  
+  let filteredProduk = semuaProduk;
+  if (searchTerm) {
+    filteredProduk = semuaProduk.filter(p => 
+      (p.nama && p.nama.toLowerCase().includes(searchTerm)) ||
+      (p.barcode && p.barcode.toString().toLowerCase().includes(searchTerm)) ||
+      (p.kategori && p.kategori.toLowerCase().includes(searchTerm))
+    );
+  }
+  
+  tbody.innerHTML = '';
+  
+  if (filteredProduk.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center;padding:20px;color:#999;">
+          Tidak ada produk ditemukan
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  filteredProduk.forEach(produk => {
+    const isSelected = produkTerpilih.some(p => p.barcode === produk.barcode);
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td class="checkbox-cell">
+        <input type="checkbox" ${isSelected ? 'checked' : ''} 
+               onchange="toggleProdukSelection('${produk.barcode}', this.checked)">
+      </td>
+      <td>${produk.barcode || '-'}</td>
+      <td>${produk.nama || '-'}</td>
+      <td>${produk.kategori || '-'}</td>
+      <td>Rp ${formatRupiah(produk.harga_pcs || 0)}</td>
+      <td>${produk.stok || 0}</td>
+      <td>
+        <button class="btn-select" onclick="event.stopPropagation(); toggleProdukSelection('${produk.barcode || ''}', ${!isSelected});">
+          ${isSelected ? '✕ Batal' : '✓ Pilih'}
+        </button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+  
+  updateSelectedCount();
+  updateModalSelectedCount();
+}
+
+// Toggle select all
+function toggleSelectAll(checkbox) {
+  const checkboxes = document.querySelectorAll('#modalProdukList input[type="checkbox"]');
+  checkboxes.forEach(cb => {
+    cb.checked = checkbox.checked;
+    const row = cb.closest('tr');
+    const barcodeCell = row.cells[1];
+    if (barcodeCell) {
+      toggleProdukSelection(barcodeCell.textContent.trim(), checkbox.checked);
+    }
+  });
+}
+
+// Toggle produk selection
+function toggleProdukSelection(barcode, isSelected) {
+  if (!barcode || barcode === '-') return;
+  
+  if (isSelected) {
+    const produk = semuaProduk.find(p => p.barcode === barcode);
+    if (produk && !produkTerpilih.some(p => p.barcode === barcode)) {
+      produkTerpilih.push(produk);
+    }
+  } else {
+    produkTerpilih = produkTerpilih.filter(p => p.barcode !== barcode);
+  }
+  updateSelectedCount();
+  updateModalSelectedCount();
+}
+
+// Update selected count
+function updateSelectedCount() {
+  const countElement = document.getElementById('selectedCount');
+  countElement.textContent = `${produkTerpilih.length} produk`;
+}
+
+// Update modal selected count
+function updateModalSelectedCount() {
+  const countElement = document.getElementById('selectedCountModal');
+  countElement.textContent = produkTerpilih.length;
+}
+
+// Simpan pilihan produk
+function simpanPilihanProduk() {
+  tutupModalProduk();
+  updateSelectedCount();
+}
+
+// Reset selections
+function resetSelections() {
+  if (produkTerpilih.length === 0) return;
+  
+  if (confirm(`Reset semua pilihan produk (${produkTerpilih.length} produk)?`)) {
+    produkTerpilih = [];
+    updateSelectedCount();
+    document.getElementById('previewGrid').innerHTML = `
+      <div class="preview-placeholder">
+        <div style="text-align:center;color:#999;padding:40px;">
+          <div style="font-size:48px;margin-bottom:20px;">🏷️</div>
+          <p style="font-size:14px;margin-bottom:10px;">Pilih template dan produk terlebih dahulu</p>
+          <p style="font-size:12px;color:#777;">Klik "Pilih Produk" untuk menambahkan produk, lalu "Preview Label"</p>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// Format Rupiah
+function formatRupiah(angka) {
+  return angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+// Generate preview
+async function generatePreview() {
+  if (!selectedTemplateId) {
+    alert('Pilih template terlebih dahulu!');
+    return;
+  }
+  
+  if (produkTerpilih.length === 0) {
+    alert('Pilih produk terlebih dahulu!');
+    return;
+  }
+  
+  const jumlahPerItem = parseInt(document.getElementById('jumlahPerItem').value) || 1;
+  
+  try {
+    const response = await fetch('/api/label/cetak', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        produk: produkTerpilih,
+        templateId: selectedTemplateId,
+        jumlah: jumlahPerItem
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      renderPreview(result.labels, jumlahPerItem);
+    } else {
+      alert('Gagal generate preview: ' + (result.error || 'Unknown error'));
+    }
+  } catch (error) {
+    console.error('Error generating preview:', error);
+    alert('Gagal generate preview: ' + error.message);
+  }
+}
+
+// Render preview
+function renderPreview(labels, jumlahPerItem) {
+  const grid = document.getElementById('previewGrid');
+  grid.innerHTML = '';
+  
+  if (!labels || labels.length === 0) {
+    grid.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">Tidak ada label dihasilkan</p>';
+    return;
+  }
+  
+  // Duplicate labels based on jumlahPerItem
+  const allLabels = [];
+  labels.forEach(label => {
+    for (let i = 0; i < jumlahPerItem; i++) {
+      allLabels.push(label);
+    }
+  });
+  
+  allLabels.forEach((label, index) => {
+    const labelDiv = document.createElement('div');
+    labelDiv.className = 'label-preview';
+    
+    // Tambahkan style inline untuk preview
+    if (label.css && label.css.trim()) {
+      const styleTag = document.createElement('style');
+      styleTag.textContent = label.css;
+      labelDiv.appendChild(styleTag);
+    }
+    
+    // Tambahkan HTML
+    labelDiv.innerHTML = label.html;
+    
+    // Apply barcode font styling
+    const barcodeBars = labelDiv.querySelector('.barcode-bars');
+    if (barcodeBars) {
+      barcodeBars.style.fontFamily = "'Libre Barcode 128', cursive";
+      barcodeBars.style.fontSize = "36px";
+      barcodeBars.style.lineHeight = "1";
+    }
+    
+    const barcodeNumber = labelDiv.querySelector('.barcode-number');
+    if (barcodeNumber) {
+      barcodeNumber.style.fontFamily = "'Courier New', monospace";
+      barcodeNumber.style.fontSize = "10px";
+      barcodeNumber.style.fontWeight = "bold";
+      barcodeNumber.style.letterSpacing = "1.5px";
+    }
+    
+    grid.appendChild(labelDiv);
+  });
+}
+
+// Cetak label
+function cetakLabel() {
+  if (!selectedTemplateId) {
+    alert('Pilih template terlebih dahulu!');
+    return;
+  }
+  
+  if (produkTerpilih.length === 0) {
+    alert('Pilih produk terlebih dahulu!');
+    return;
+  }
+  
+  const jumlahPerItem = parseInt(document.getElementById('jumlahPerItem').value) || 1;
+  const rowsPerPage = parseInt(document.getElementById('rowsPerPage').value) || 5;
+  const colsPerRow = parseInt(document.getElementById('colsPerRow').value) || 4;
+  
+  // Generate print content
+  generatePrintContent(produkTerpilih, selectedTemplateId, jumlahPerItem, rowsPerPage, colsPerRow);
+  
+  // Show print dialog
+  setTimeout(() => {
+    window.print();
+  }, 500);
+}
+
+// Generate print content
+async function generatePrintContent(produk, templateId, jumlahPerItem, rowsPerPage, colsPerRow) {
+  try {
+    const response = await fetch('/api/label/cetak', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        produk: produk,
+        templateId: templateId,
+        jumlah: jumlahPerItem
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = '';
+      
+      // Add print styles
+      const style = document.createElement('style');
+      style.textContent = `
+        @page {
+          size: A4;
+          margin: 0.5cm;
+        }
+        body {
+          margin: 0;
+          padding: 0;
+          font-family: Arial, sans-serif;
+        }
+        .print-container {
+          display: grid;
+          grid-template-columns: repeat(${colsPerRow}, 1fr);
+          grid-auto-rows: 4cm;
+          gap: 0.1cm;
+          width: 100%;
+        }
+        .label-print {
+          width: 6cm;
+          height: 4cm;
+          page-break-inside: avoid;
+          box-sizing: border-box;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap');
+      `;
+      printArea.appendChild(style);
+      
+      // Tambahkan CSS dari template jika ada
+      if (result.labels && result.labels[0] && result.labels[0].css) {
+        const templateStyle = document.createElement('style');
+        templateStyle.textContent = result.labels[0].css;
+        printArea.appendChild(templateStyle);
+      }
+      
+      // Create container
+      const container = document.createElement('div');
+      container.className = 'print-container';
+      
+      // Duplicate labels based on jumlahPerItem
+      const allLabels = [];
+      if (result.labels) {
+        result.labels.forEach(label => {
+          for (let i = 0; i < jumlahPerItem; i++) {
+            allLabels.push(label);
+          }
+        });
+      }
+      
+      // Add labels to container
+      allLabels.forEach(label => {
+        const labelDiv = document.createElement('div');
+        labelDiv.className = 'label-print';
+        
+        // Tambahkan CSS jika ada
+        if (label.css && label.css.trim()) {
+          const printStyle = document.createElement('style');
+          printStyle.textContent = label.css;
+          labelDiv.appendChild(printStyle);
+        }
+        
+        labelDiv.innerHTML = label.html;
+        
+        // Apply barcode font styling untuk print
+        const barcodeBars = labelDiv.querySelector('.barcode-bars');
+        if (barcodeBars) {
+          barcodeBars.style.fontFamily = "'Libre Barcode 128', cursive";
+          barcodeBars.style.fontSize = "36px";
+          barcodeBars.style.lineHeight = "1";
+        }
+        
+        const barcodeNumber = labelDiv.querySelector('.barcode-number');
+        if (barcodeNumber) {
+          barcodeNumber.style.fontFamily = "'Courier New', monospace";
+          barcodeNumber.style.fontSize = "10px";
+          barcodeNumber.style.fontWeight = "bold";
+          barcodeNumber.style.letterSpacing = "1.5px";
+        }
+        
+        container.appendChild(labelDiv);
+      });
+      
+      printArea.appendChild(container);
+    } else {
+      alert('Gagal membuat konten cetak: ' + (result.error || 'Unknown error'));
+    }
+  } catch (error) {
+    console.error('Error generating print content:', error);
+    alert('Gagal membuat konten cetak: ' + error.message);
+  }
+}
+
+// Cetak sekarang
+function cetakSekarang() {
+  const printArea = document.getElementById('printArea');
+  if (printArea && printArea.children.length > 0) {
+    window.print();
+  } else {
+    alert('Generate preview terlebih dahulu!');
+  }
+}
+
+// Search produk in modal
+document.getElementById('searchProdukModal')?.addEventListener('input', function(e) {
+  renderModalProdukList(e.target.value);
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  loadTemplates();
+  updateTemplateBasedOnType();
+  
+  // Add event listeners for print settings
+  const rowsPerPage = document.getElementById('rowsPerPage');
+  const colsPerRow = document.getElementById('colsPerRow');
+  
+  if (rowsPerPage) {
+    rowsPerPage.addEventListener('change', function() {
+      if (produkTerpilih.length > 0) {
+        generatePreview();
+      }
+    });
+  }
+  
+  if (colsPerRow) {
+    colsPerRow.addEventListener('change', function() {
+      if (produkTerpilih.length > 0) {
+        generatePreview();
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>

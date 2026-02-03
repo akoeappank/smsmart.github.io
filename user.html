@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Pengguna — SmsMart</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f6f8;overflow:hidden}
+header{
+  position:fixed;top:0;left:0;right:0;height:60px;
+  background:#16a085;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;z-index:1000
+}
+aside{
+  position:fixed;top:60px;left:0;bottom:0;width:240px;
+  background:#f1f5f9;padding:15px 10px
+}
+.brand{text-align:center;font-size:20px;font-weight:bold;color:#6b21a8;margin-bottom:15px}
+.menu-btn{
+  display:block;margin:8px 0;padding:12px;border-radius:8px;
+  color:#fff;text-decoration:none;font-weight:bold;text-align:center
+}
+.dashboard{background:#16a34a}
+.barang{background:#f59e0b}
+.laporan{background:#9333ea}
+.user{background:#92400e}
+.supplier{background:#06b6d4}
+.member{background:#db2777}
+.promo{background:#e74c3c}
+.cetak-label{background:#011fff}
+main{
+  margin-left:240px;padding:20px;padding-top:80px;
+  height:100vh;overflow-y:auto;
+  font-size:13px; /* UKURAN FONT UTAMA DIKECILKAN */
+}
+.box{background:#fff;padding:15px;border-radius:10px}
+table{
+  width:100%;border-collapse:collapse;margin-top:15px;
+  font-size:12px; /* UKURAN FONT TABEL DIKECILKAN */
+}
+th,td{
+  border:1px solid #ddd;
+  padding:8px; /* PADDING DIKURANGI */
+  text-align:left
+}
+th{background:#f3f4f6}
+input,select,button{
+  font-size:13px; /* FORM ELEMENTS DIKECILKAN */
+}
+</style>
+
+<script src="../assets/js/auth.js"></script>
+</head>
+
+<body onload="requireAdmin();loadUsers()">
+
+<header>
+  <div>👤 PENGGUNA — SmsMart</div>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<aside>
+  <div class="brand">SmsMart</div>
+  <a href="dashboard.html" class="menu-btn dashboard">Dashboard</a>
+  <a href="produk.html" class="menu-btn barang">Master Barang</a>
+  <a href="laporan.html" class="menu-btn laporan active">Laporan</a>
+  <a href="user.html" class="menu-btn user">Pengguna</a>
+  <a href="supplier.html" class="menu-btn supplier">Supplier</a>
+  <a href="member.html" class="menu-btn member">Member</a>
+  <a href="promo.html" class="menu-btn promo">Promo</a>
+  <a href="cetak_label.html" class="menu-btn cetak-label">Cetak Label</a>
+</aside>
+
+<main>
+<div class="box">
+  <h2 style="font-size:18px; margin-bottom:15px;">Manajemen Pengguna</h2> <!-- JUDUL DIKECILKAN -->
+
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+  <select id="role">
+    <option value="admin">Admin</option>
+    <option value="kasir">Kasir</option>
+  </select>
+  <button onclick="addUser()">Tambah</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Role</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="userTable"></tbody>
+  </table>
+</div>
+</main>
+
+<script>
+async function loadUsers(){
+  const res = await fetch("/api/users/list",{method:"POST"});
+  const users = await res.json();
+  userTable.innerHTML = "";
+  users.forEach(u=>{
+    userTable.innerHTML += `
+      <tr>
+        <td>${u.username}</td>
+        <td>${u.role}</td>
+        <td>
+          <button onclick="deleteUser('${u.username}')">Hapus</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+async function addUser(){
+  const u = username.value.trim();
+  const p = password.value.trim();
+  const r = role.value;
+
+  if(!u || !p){
+    alert("Username dan password wajib diisi");
+    return;
+  }
+
+  const res = await fetch("/api/users/add",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username:u,password:p,role:r})
+  });
+
+  if(!res.ok){
+    alert("Username sudah ada");
+    return;
+  }
+
+  username.value="";
+  password.value="";
+  loadUsers();
+}
+
+async function deleteUser(u){
+  await fetch("/api/users/delete",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username:u})
+  });
+  loadUsers();
+}
+</script>
+
+</body>
+</html>

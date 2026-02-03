@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard — SmsMart</title>
+<script src="../assets/js/chart.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f6f8;overflow:hidden}
+header{position:fixed;top:0;left:0;right:0;height:60px;background:#16a085;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:1000}
+aside{position:fixed;top:60px;left:0;bottom:0;width:240px;background:#f1f5f9;padding:15px 10px}
+.brand{text-align:center;font-size:20px;font-weight:bold;color:#6b21a8;margin-bottom:15px}
+.menu-btn{display:block;margin:8px 0;padding:12px;border-radius:8px;color:#fff;text-decoration:none;font-weight:bold;text-align:center;transition:0.2s}
+.dashboard{background:#16a34a}.barang{background:#f59e0b}.laporan{background:#9333ea}.user{background:#92400e}.supplier{background:#06b6d4}.member{background:#db2777}
+
+/* Style Tambahan untuk Menu Promo */
+.promo{background:#e74c3c}
+.cetak-label{background:#011fff}
+.menu-btn:hover{filter:brightness(0.9)}
+.menu-btn.active{outline:3px solid rgba(255,255,255,.6);transform:scale(1.03)}
+
+main{margin-left:240px;padding:20px;padding-top:80px;height:100vh;overflow-y:auto}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:#fff;padding:15px;border-radius:10px}
+.green{color:#16a085}.red{color:#dc2626}
+.box{background:#fff;padding:15px;border-radius:10px;margin-top:20px}
+</style>
+
+<!-- AUTH -->
+<script src="../assets/js/auth.js"></script>
+</head>
+
+<body onload="requireAdmin()">
+
+<header>
+  <div>📊 DASHBOARD — SmsMart</div>
+  <div>
+    <button onclick="logout()" style="padding:6px 12px;border-radius:6px;border:none;cursor:pointer">
+      Logout
+    </button>
+  </div>
+</header>
+
+<aside>
+<div class="brand">SmsMart</div>
+<a href="dashboard.html" class="menu-btn dashboard">Dashboard</a>
+<a href="produk.html" class="menu-btn barang">Master Barang</a>
+<a href="laporan.html" class="menu-btn laporan">Laporan</a>
+<a href="user.html" class="menu-btn user">Pengguna</a>
+<a href="supplier.html" class="menu-btn supplier">Supplier</a>
+<a href="member.html" class="menu-btn member">Member</a>
+<a href="promo.html" class="menu-btn promo">Promo</a>
+<a href="cetak_label.html" class="menu-btn cetak-label">Cetak Label</a>
+</aside>
+
+<main>
+<div class="cards">
+<div class="card"><h4>Penjualan Hari Ini</h4><p class="green" id="dHari">Rp 0</p></div>
+<div class="card"><h4>Total Penjualan</h4><p class="green" id="dTotal">Rp 0</p></div>
+<div class="card"><h4>Total Pengeluaran</h4><p class="red" id="dKeluar">Rp 0</p></div>
+<div class="card"><h4>Laba Bersih</h4><p id="dLaba">Rp 0</p></div>
+</div>
+
+<div class="box">
+<h3>Grafik Penjualan Harian</h3>
+<canvas id="grafikHarian"></canvas>
+</div>
+</main>
+
+<script>
+const page=location.pathname.split("/").pop();
+document.querySelectorAll(".menu-btn").forEach(b=>{
+  if(b.getAttribute("href")===page) b.classList.add("active")
+});
+
+const t=JSON.parse(localStorage.getItem("transaksi")||"[]");
+const p=JSON.parse(localStorage.getItem("pengeluaran")||"[]");
+const d=new Date().toISOString().slice(0,10);
+
+let h=0,tt=0,kk=0;
+t.forEach(x=>{tt+=x.total;if(x.tanggal===d)h+=x.total});
+p.forEach(x=>kk+=x.nominal);
+
+dHari.innerText="Rp "+h.toLocaleString();
+dTotal.innerText="Rp "+tt.toLocaleString();
+dKeluar.innerText="Rp "+kk.toLocaleString();
+dLaba.innerText="Rp "+(tt-kk).toLocaleString();
+
+new Chart(grafikHarian,{
+  type:"bar",
+  data:{labels:["Hari Ini"],datasets:[{label:"Penjualan",data:[h]}]}
+});
+</script>
+
+</body>
+</html>

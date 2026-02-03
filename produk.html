@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Manajemen Produk — SmsMart</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f6f8;overflow:hidden}
+
+/* HEADER */
+header{
+  position:fixed;top:0;left:0;right:0;height:60px;
+  background:#16a085;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;z-index:1000
+}
+
+/* SIDEBAR (JANGAN DIUBAH) */
+aside{
+  position:fixed;top:60px;left:0;bottom:0;width:240px;
+  background:#f1f5f9;padding:15px 10px;overflow:hidden
+}
+.brand{text-align:center;font-size:20px;font-weight:bold;color:#6b21a8;margin-bottom:15px}
+.menu-btn{
+  display:block;margin:8px 0;padding:12px;border-radius:8px;
+  color:#fff;text-decoration:none;font-weight:bold;text-align:center
+}
+.dashboard{background:#16a34a}
+.barang{background:#f59e0b}
+.laporan{background:#9333ea}
+.user{background:#92400e}
+.supplier{background:#06b6d4}
+.member{background:#db2777}
+.promo{background:#e74c3c}
+.cetak-label{background:#011fff}
+.menu-btn.active{outline:3px solid rgba(255,255,255,.6);transform:scale(1.03)}
+
+/* MAIN */
+main{
+  margin-left:240px;
+  padding:20px;
+  padding-top:80px;
+  height:100vh;
+  overflow:hidden;
+  font-size:12px;
+  display:flex;
+  flex-direction:column;
+}
+
+.box{background:#fff;padding:10px;border-radius:10px;margin-bottom:12px}
+.box h4{font-size:13px;margin:0 0 6px}
+
+.row{display:flex;gap:6px;align-items:center}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.form-produk{
+  display:grid;
+  grid-template-columns:
+    110px 150px 90px 90px 100px 90px 80px 120px 120px;
+  gap:6px;
+  align-items:center
+}
+
+main input,main select,main button{
+  padding:4px 6px;
+  font-size:11px;
+  height:26px
+}
+main button{cursor:pointer;white-space:nowrap}
+
+/* TABLE */
+.table-wrap{
+  background:#fff;
+  border-radius:10px;
+  padding:8px;
+  flex:1;
+  overflow:auto;
+  min-height:200px;
+}
+
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:1000px}
+th,td{border:1px solid #ddd;padding:6px;text-align:center}
+th{background:#f1f5f9;position:sticky;top:0;z-index:10;cursor:pointer}
+th.sort-asc::after{content:" ▲"}
+th.sort-desc::after{content:" ▼"}
+
+.action-btn{padding:2px 6px;font-size:11px;height:22px;cursor:pointer}
+.btn-edit{background:#fde68a}
+.btn-del{background:#fecaca}
+.btn-save{background:#22c55e;color:#fff;font-weight:bold}
+
+/* TAMBAHAN KONTROL */
+.controls{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  margin-bottom:6px;
+}
+.pagination{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-top:6px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>📦 MANAJEMEN PRODUK — SmsMart</div>
+  <div>Administrator</div>
+</header>
+
+<aside>
+  <div class="brand">SmsMart</div>
+  <a href="dashboard.html" class="menu-btn dashboard">Dashboard</a>
+  <a href="produk.html" class="menu-btn barang">Master Barang</a>
+  <a href="laporan.html" class="menu-btn laporan active">Laporan</a>
+  <a href="user.html" class="menu-btn user">Pengguna</a>
+  <a href="supplier.html" class="menu-btn supplier">Supplier</a>
+  <a href="member.html" class="menu-btn member">Member</a>
+  <a href="promo.html" class="menu-btn promo">Promo</a>
+  <a href="cetak_label.html" class="menu-btn cetak-label">Cetak Label</a>
+</aside>
+
+<main>
+
+<!-- KATEGORI + EXCEL + SIMPAN -->
+<div class="grid-2">
+
+  <div class="box">
+    <h4>Kategori</h4>
+    <div class="row">
+      <input id="kategoriBaru" placeholder="Nama kategori">
+      <button onclick="tambahKategori()">➕</button>
+      <select id="filterKategori" onchange="applyProdukFilter()">
+        <option value="__ALL__">Tampilkan Semua Barang</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="box">
+    <h4>Import / Export Excel</h4>
+    <div class="row">
+      <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv">
+      <button onclick="importExcel()">Import</button>
+      <button onclick="exportExcel()">Export</button>
+      <button class="btn-save" onclick="simpanProduk()">💾 Simpan Produk</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- FORM PRODUK -->
+<div class="box">
+  <h4>Tambah / Edit Produk</h4>
+  <div class="form-produk">
+    <input id="barcode" placeholder="Kode Barcode">
+    <input id="nama" placeholder="Nama Barang">
+    <input id="harga_beli" type="number" placeholder="Harga Beli">
+    <input id="harga_pcs" type="number" placeholder="Harga PCS">
+    <input id="harga_renceng" type="number" placeholder="Harga Renceng">
+    <input id="harga_box" type="number" placeholder="Harga Box">
+    <input id="stok" type="number" placeholder="Stok">
+    <input id="tgl_beli" type="date">
+    <input id="tgl_exp" type="date">
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="controls">
+  <input id="searchProduk" placeholder="Cari barcode / nama / kategori" oninput="applyProdukFilter()">
+</div>
+
+<!-- TABEL -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th onclick="sortProduk('barcode')">Barcode</th>
+        <th onclick="sortProduk('nama')">Nama</th>
+        <th onclick="sortProduk('kategori')">Kategori</th>
+        <th onclick="sortProduk('harga_beli')">Harga Beli</th>
+        <th onclick="sortProduk('harga_pcs')">Harga PCS</th>
+        <th onclick="sortProduk('harga_renceng')">Harga Renceng</th>
+        <th onclick="sortProduk('harga_box')">Harga Box</th>
+        <th onclick="sortProduk('stok')">Stok</th>
+        <th>Tgl Beli</th>
+        <th>Expired</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="tabelProduk"></tbody>
+  </table>
+</div>
+
+<!-- PAGINATION -->
+<div class="pagination">
+  <button onclick="prevPage()">Prev</button>
+  <span id="pageInfo">Page 1</span>
+  <button onclick="nextPage()">Next</button>
+</div>
+
+</main>
+
+<script>
+/* ===== KODE LAMA (TIDAK DIUBAH) ===== */
+async function getProduk(){ return fetch('/api/produk').then(r=>r.json()); }
+async function getKategori(){ return fetch('/api/kategori').then(r=>r.json()); }
+
+async function loadKategori(){
+  const d = await getKategori();
+  const f = document.getElementById('filterKategori');
+  f.innerHTML = '<option value="__ALL__">Tampilkan Semua Barang</option>';
+  d.forEach(k=>{
+    const o=document.createElement('option');
+    o.value=o.textContent=k;
+    f.appendChild(o);
+  });
+}
+
+async function tambahKategori(){
+  const k = document.getElementById('kategoriBaru').value.trim();
+  if(!k) return alert('Nama kategori kosong');
+  await fetch('/api/kategori',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nama:k})});
+  document.getElementById('kategoriBaru').value='';
+  loadKategori();
+}
+
+let editIndex=-1;
+let produkCache=[];
+let filteredProduk=[];
+let page=1;
+let limit=20;
+let sortKey='';
+let sortDir='asc';
+
+async function renderProduk(){
+  produkCache = await getProduk();
+  applyProdukFilter();
+}
+
+function applyProdukFilter(){
+  const q=document.getElementById('searchProduk').value.toLowerCase();
+  const f=document.getElementById('filterKategori').value;
+  filteredProduk = produkCache.filter(p=>{
+    if(f!=='__ALL__' && p.kategori!==f) return false;
+    return String(p.barcode).toLowerCase().includes(q)
+      || p.nama.toLowerCase().includes(q)
+      || p.kategori.toLowerCase().includes(q);
+  });
+  page=1;
+  applySort();
+}
+
+function sortProduk(k){
+  if(sortKey===k) sortDir=sortDir==='asc'?'desc':'asc';
+  else{sortKey=k;sortDir='asc'}
+  applySort();
+}
+
+function applySort(){
+  if(sortKey){
+    filteredProduk.sort((a,b)=>{
+      const A=(a[sortKey]??'').toString();
+      const B=(b[sortKey]??'').toString();
+      return sortDir==='asc'?A.localeCompare(B):B.localeCompare(A);
+    });
+  }
+  renderPage();
+}
+
+function renderPage(){
+  const tb=document.getElementById('tabelProduk');
+  tb.innerHTML='';
+  const start=(page-1)*limit;
+  const data=filteredProduk.slice(start,start+limit);
+  data.forEach((p,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${p.barcode}</td>
+      <td>${p.nama}</td>
+      <td>${p.kategori}</td>
+      <td>${p.harga_beli}</td>
+      <td>${p.harga_pcs}</td>
+      <td>${p.harga_renceng}</td>
+      <td>${p.harga_box}</td>
+      <td>${p.stok}</td>
+      <td>${p.tgl_beli||''}</td>
+      <td>${p.tgl_exp||''}</td>
+      <td>
+        <button class="action-btn btn-edit" onclick="editProduk(${i})">Edit</button>
+        <button class="action-btn btn-del" onclick="hapusProduk('${p.barcode}')">Hapus</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+  pageInfo.textContent=`Page ${page} / ${Math.max(1,Math.ceil(filteredProduk.length/limit))}`;
+}
+
+function nextPage(){ if(page<Math.ceil(filteredProduk.length/limit)){page++;renderPage()} }
+function prevPage(){ if(page>1){page--;renderPage()} }
+
+async function simpanProduk(){
+  const p={
+    barcode:barcode.value.trim(),
+    nama:nama.value.trim(),
+    kategori: filterKategori.value,
+    harga_beli:+harga_beli.value,
+    harga_pcs:+harga_pcs.value,
+    harga_renceng:+harga_renceng.value,
+    harga_box:+harga_box.value,
+    stok:+stok.value,
+    tgl_beli:tgl_beli.value,
+    tgl_exp:tgl_exp.value
+  };
+  if(!p.barcode||!p.nama||!p.kategori||p.kategori==='__ALL__') return alert('Lengkapi data & pilih kategori');
+  const method = editIndex>=0?'PUT':'POST';
+  await fetch('/api/produk',{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+  editIndex=-1;
+  clearForm();
+  renderProduk();
+}
+
+async function editProduk(i){
+  const p = filteredProduk[(page-1)*limit+i];
+  barcode.value=p.barcode;
+  nama.value=p.nama;
+  filterKategori.value=p.kategori;
+  harga_beli.value=p.harga_beli;
+  harga_pcs.value=p.harga_pcs;
+  harga_renceng.value=p.harga_renceng;
+  harga_box.value=p.harga_box;
+  stok.value=p.stok;
+  tgl_beli.value=p.tgl_beli||'';
+  tgl_exp.value=p.tgl_exp||'';
+  editIndex=1;
+}
+
+async function hapusProduk(b){
+  if(!confirm('Hapus produk ini?')) return;
+  await fetch('/api/produk?barcode='+encodeURIComponent(b),{method:'DELETE'});
+  renderProduk();
+}
+
+function clearForm(){
+  barcode.value=nama.value=harga_beli.value=harga_pcs.value=
+  harga_renceng.value=harga_box.value=stok.value=tgl_beli.value=tgl_exp.value='';
+}
+
+async function exportExcel(){
+  const d = await getProduk();
+  if(!d.length) return alert('Data kosong');
+  const ws=XLSX.utils.json_to_sheet(d);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Produk');
+  XLSX.writeFile(wb,'produk_smsmart.xlsx');
+}
+
+function importExcel(){
+  const f=fileExcel.files[0];
+  if(!f) return alert('Pilih file');
+  const r=new FileReader();
+  r.onload=async e=>{
+    const wb=XLSX.read(e.target.result,{type:'binary'});
+    const data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+    for(const x of data){
+      await fetch('/api/produk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)});
+    }
+    renderProduk();
+  };
+  r.readAsBinaryString(f);
+}
+
+loadKategori();
+renderProduk();
+</script>
+
+</body>
+</html>
